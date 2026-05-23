@@ -1,0 +1,584 @@
+{%- liquid
+  assign s = section.settings
+  assign section_id = 'cm-faq-' | append: section.id
+
+  assign faqs = section.blocks | where: 'type', 'faq'
+  assign igs  = section.blocks | where: 'type', 'instagram'
+-%}
+
+<style>
+  #{{ section_id }} {
+    --cm-fq-bg: {{ s.bg_color }};
+    --cm-fq-text: {{ s.text_color }};
+    --cm-fq-muted: {{ s.muted_color }};
+    --cm-fq-accent: {{ s.accent_color }};
+    --cm-fq-border: {{ s.border_color }};
+    --cm-fq-q-bg: {{ s.faq_question_bg }};
+    --cm-fq-q-bg-hover: {{ s.faq_question_bg_hover }};
+    --cm-fq-q-text: {{ s.faq_question_text }};
+    --cm-fq-a-text: {{ s.faq_answer_text }};
+    --cm-fq-heading-size: {{ s.heading_size }}px;
+    --cm-fq-heading-size-mob: {{ s.heading_size_mobile }}px;
+    --cm-fq-q-size: {{ s.faq_question_size }}px;
+    --cm-fq-a-size: {{ s.faq_answer_size }}px;
+    --cm-fq-pad-top: {{ s.padding_top }}px;
+    --cm-fq-pad-bottom: {{ s.padding_bottom }}px;
+    --cm-fq-pad-top-mob: {{ s.padding_top_mobile }}px;
+    --cm-fq-pad-bottom-mob: {{ s.padding_bottom_mobile }}px;
+    --cm-fq-ig-radius: {{ s.ig_radius }}px;
+    --cm-fq-ig-gap: {{ s.ig_gap }}px;
+  }
+
+  #{{ section_id }} .cm-fq {
+    background-color: var(--cm-fq-bg);
+    color: var(--cm-fq-text);
+    padding-block: var(--cm-fq-pad-top-mob) var(--cm-fq-pad-bottom-mob);
+  }
+
+  @media (min-width: 750px) {
+    #{{ section_id }} .cm-fq {
+      padding-block: var(--cm-fq-pad-top) var(--cm-fq-pad-bottom);
+    }
+  }
+
+  #{{ section_id }} .cm-fq__container {
+    max-width: 1320px;
+    margin: 0 auto;
+    padding-inline: 20px;
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 48px;
+  }
+
+  @media (min-width: 900px) {
+    #{{ section_id }} .cm-fq__container {
+      grid-template-columns: 1.05fr 1fr;
+      gap: 72px;
+      padding-inline: 48px;
+      align-items: flex-start;
+    }
+  }
+
+  #{{ section_id }} .cm-fq__heading {
+    margin: 0 0 24px 0;
+    font-family: {{ s.heading_font.family | default: "'Playfair Display', serif" }}, {{ s.heading_font.fallback_families | default: "serif" }};
+    font-style: {{ s.heading_font.style }};
+    font-weight: {{ s.heading_font.weight | default: 400 }};
+    font-size: var(--cm-fq-heading-size-mob);
+    line-height: 1.1;
+    color: var(--cm-fq-text);
+  }
+
+  @media (min-width: 750px) {
+    #{{ section_id }} .cm-fq__heading {
+      font-size: var(--cm-fq-heading-size);
+    }
+  }
+
+  /* ---- FAQ ---- */
+  #{{ section_id }} .cm-fq__list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    border-top: 1px solid var(--cm-fq-border);
+  }
+
+  #{{ section_id }} .cm-fq__item {
+    border-bottom: 1px solid var(--cm-fq-border);
+  }
+
+  #{{ section_id }} .cm-fq__q {
+    width: 100%;
+    background-color: var(--cm-fq-q-bg);
+    color: var(--cm-fq-q-text);
+    border: none;
+    padding: 22px 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    cursor: pointer;
+    font-size: var(--cm-fq-q-size);
+    text-align: left;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    font-weight: 500;
+    transition: color 0.25s ease, background-color 0.25s ease;
+  }
+
+  #{{ section_id }} .cm-fq__q:hover {
+    background-color: var(--cm-fq-q-bg-hover);
+    color: var(--cm-fq-accent);
+  }
+
+  #{{ section_id }} .cm-fq__q-icon {
+    width: 18px;
+    height: 18px;
+    flex-shrink: 0;
+    color: currentColor;
+    transition: transform 0.25s ease;
+  }
+
+  #{{ section_id }} .cm-fq__item[aria-expanded="true"] .cm-fq__q-icon {
+    transform: rotate(45deg);
+  }
+
+  #{{ section_id }} .cm-fq__a {
+    overflow: hidden;
+    max-height: 0;
+    transition: max-height 0.35s ease;
+  }
+
+  #{{ section_id }} .cm-fq__item[aria-expanded="true"] .cm-fq__a {
+    max-height: 800px;
+  }
+
+  #{{ section_id }} .cm-fq__a-inner {
+    padding: 0 0 22px 0;
+    color: var(--cm-fq-a-text);
+    font-size: var(--cm-fq-a-size);
+    line-height: 1.65;
+  }
+
+  #{{ section_id }} .cm-fq__a-inner p { margin: 0 0 0.8em 0; }
+  #{{ section_id }} .cm-fq__a-inner p:last-child { margin-bottom: 0; }
+
+  /* ---- Instagram ---- */
+  #{{ section_id }} .cm-fq__ig-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+  }
+
+  #{{ section_id }} .cm-fq__ig-handle {
+    color: var(--cm-fq-muted);
+    font-size: 13px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    text-decoration: none;
+  }
+
+  #{{ section_id }} .cm-fq__ig-handle:hover { color: var(--cm-fq-accent); }
+
+  #{{ section_id }} .cm-fq__ig-grid {
+    display: grid;
+    grid-template-columns: repeat({{ s.ig_columns_mobile }}, 1fr);
+    gap: var(--cm-fq-ig-gap);
+  }
+
+  @media (min-width: 750px) {
+    #{{ section_id }} .cm-fq__ig-grid {
+      grid-template-columns: repeat({{ s.ig_columns }}, 1fr);
+    }
+  }
+
+  #{{ section_id }} .cm-fq__ig-cell {
+    aspect-ratio: 1 / 1;
+    overflow: hidden;
+    border-radius: var(--cm-fq-ig-radius);
+    background-color: #f0ece5;
+    display: block;
+    text-decoration: none;
+    position: relative;
+  }
+
+  #{{ section_id }} .cm-fq__ig-cell img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    transition: transform 0.5s ease;
+  }
+
+  #{{ section_id }} .cm-fq__ig-cell:hover img {
+    transform: scale(1.06);
+  }
+</style>
+
+<section id="{{ section_id }}" class="cm-fq-section">
+  <div class="cm-fq">
+    <div class="cm-fq__container">
+
+      <div class="cm-fq__col cm-fq__col--faq">
+        {%- if s.faq_heading != blank -%}
+          <h2 class="cm-fq__heading">{{ s.faq_heading }}</h2>
+        {%- endif -%}
+
+        {%- if faqs.size > 0 -%}
+          <ul class="cm-fq__list">
+            {%- for block in faqs -%}
+              {%- assign b = block.settings -%}
+              <li class="cm-fq__item" aria-expanded="{% if forloop.first and s.open_first %}true{% else %}false{% endif %}" {{ block.shopify_attributes }}>
+                <button type="button" class="cm-fq__q" aria-controls="cm-fq-a-{{ section.id }}-{{ forloop.index }}" data-cm-faq-toggle>
+                  <span>{{ b.question }}</span>
+                  <svg class="cm-fq__q-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                    <line x1="12" y1="5" x2="12" y2="19"/>
+                    <line x1="5" y1="12" x2="19" y2="12"/>
+                  </svg>
+                </button>
+                <div id="cm-fq-a-{{ section.id }}-{{ forloop.index }}" class="cm-fq__a">
+                  <div class="cm-fq__a-inner">{{ b.answer }}</div>
+                </div>
+              </li>
+            {%- endfor -%}
+          </ul>
+        {%- endif -%}
+      </div>
+
+      <div class="cm-fq__col cm-fq__col--ig">
+        <div class="cm-fq__ig-head">
+          {%- if s.ig_heading != blank -%}
+            <h2 class="cm-fq__heading" style="margin-bottom:0;">{{ s.ig_heading }}</h2>
+          {%- endif -%}
+          {%- if s.ig_handle != blank -%}
+            <a href="{{ s.ig_url | default: '#' }}" class="cm-fq__ig-handle" target="_blank" rel="noopener">{{ s.ig_handle }}</a>
+          {%- endif -%}
+        </div>
+
+        {%- if igs.size > 0 -%}
+          <div class="cm-fq__ig-grid">
+            {%- for block in igs -%}
+              {%- assign b = block.settings -%}
+              <a class="cm-fq__ig-cell" href="{{ b.link | default: s.ig_url | default: '#' }}" target="_blank" rel="noopener" {{ block.shopify_attributes }}>
+                {%- if b.image != blank -%}
+                  <img
+                    src="{{ b.image | image_url: width: 600 }}"
+                    srcset="{{ b.image | image_url: width: 300 }} 300w, {{ b.image | image_url: width: 600 }} 600w, {{ b.image | image_url: width: 900 }} 900w"
+                    sizes="(min-width:900px) 260px, 50vw"
+                    alt="{{ b.image.alt | default: 'Instagram post' | escape }}"
+                    loading="lazy"
+                    width="{{ b.image.width }}"
+                    height="{{ b.image.height }}"
+                  >
+                {%- else -%}
+                  {{ 'image' | placeholder_svg_tag: '' }}
+                {%- endif -%}
+              </a>
+            {%- endfor -%}
+          </div>
+        {%- endif -%}
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<script>
+  (function () {
+    var root = document.getElementById('{{ section_id }}');
+    if (!root) return;
+    var items = root.querySelectorAll('.cm-fq__item');
+    items.forEach(function (item) {
+      var btn = item.querySelector('[data-cm-faq-toggle]');
+      if (!btn) return;
+      btn.addEventListener('click', function () {
+        var open = item.getAttribute('aria-expanded') === 'true';
+        {% if s.single_open %}
+        items.forEach(function (it) { it.setAttribute('aria-expanded', 'false'); });
+        {% endif %}
+        item.setAttribute('aria-expanded', open ? 'false' : 'true');
+      });
+    });
+  })();
+</script>
+
+{% schema %}
+{
+  "name": "FAQ & Instagram",
+  "tag": "section",
+  "class": "cm-fq-section-wrapper",
+  "max_blocks": 24,
+  "settings": [
+    {
+      "type": "header",
+      "content": "FAQ — Content"
+    },
+    {
+      "type": "inline_richtext",
+      "id": "faq_heading",
+      "label": "FAQ heading",
+      "default": "Common Inquiries"
+    },
+    {
+      "type": "checkbox",
+      "id": "open_first",
+      "label": "Open first FAQ by default",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "single_open",
+      "label": "Only one FAQ open at a time",
+      "default": false
+    },
+    {
+      "type": "header",
+      "content": "Instagram — Content"
+    },
+    {
+      "type": "inline_richtext",
+      "id": "ig_heading",
+      "label": "Instagram heading",
+      "default": "Follow The Story"
+    },
+    {
+      "type": "text",
+      "id": "ig_handle",
+      "label": "Handle (e.g. @mamasdozens)",
+      "default": "@mamasdozens"
+    },
+    {
+      "type": "url",
+      "id": "ig_url",
+      "label": "Instagram profile URL"
+    },
+    {
+      "type": "range",
+      "id": "ig_columns",
+      "label": "Instagram columns (desktop)",
+      "min": 2,
+      "max": 4,
+      "step": 1,
+      "default": 2
+    },
+    {
+      "type": "range",
+      "id": "ig_columns_mobile",
+      "label": "Instagram columns (mobile)",
+      "min": 1,
+      "max": 3,
+      "step": 1,
+      "default": 2
+    },
+    {
+      "type": "range",
+      "id": "ig_gap",
+      "label": "Instagram tile gap",
+      "min": 2,
+      "max": 24,
+      "step": 2,
+      "unit": "px",
+      "default": 8
+    },
+    {
+      "type": "range",
+      "id": "ig_radius",
+      "label": "Instagram tile radius",
+      "min": 0,
+      "max": 24,
+      "step": 1,
+      "unit": "px",
+      "default": 4
+    },
+    {
+      "type": "header",
+      "content": "Colors — Section"
+    },
+    {
+      "type": "color",
+      "id": "bg_color",
+      "label": "Section background",
+      "default": "#ffffff"
+    },
+    {
+      "type": "color",
+      "id": "text_color",
+      "label": "Heading text",
+      "default": "#1a1a1a"
+    },
+    {
+      "type": "color",
+      "id": "muted_color",
+      "label": "Muted text / handle",
+      "default": "#6b6b6b"
+    },
+    {
+      "type": "color",
+      "id": "accent_color",
+      "label": "Accent (hover)",
+      "default": "#c9a961"
+    },
+    {
+      "type": "color",
+      "id": "border_color",
+      "label": "FAQ divider line",
+      "default": "#e6e1d8"
+    },
+    {
+      "type": "header",
+      "content": "Colors — FAQ row"
+    },
+    {
+      "type": "color",
+      "id": "faq_question_bg",
+      "label": "Question background",
+      "default": "#ffffff"
+    },
+    {
+      "type": "color",
+      "id": "faq_question_bg_hover",
+      "label": "Question background (hover)",
+      "default": "#ffffff"
+    },
+    {
+      "type": "color",
+      "id": "faq_question_text",
+      "label": "Question text",
+      "default": "#1a1a1a"
+    },
+    {
+      "type": "color",
+      "id": "faq_answer_text",
+      "label": "Answer text",
+      "default": "#5e5e5e"
+    },
+    {
+      "type": "header",
+      "content": "Typography"
+    },
+    {
+      "type": "font_picker",
+      "id": "heading_font",
+      "label": "Heading font",
+      "default": "playfair_display_i4"
+    },
+    {
+      "type": "range",
+      "id": "heading_size",
+      "label": "Heading size (desktop)",
+      "min": 22,
+      "max": 64,
+      "step": 2,
+      "unit": "px",
+      "default": 36
+    },
+    {
+      "type": "range",
+      "id": "heading_size_mobile",
+      "label": "Heading size (mobile)",
+      "min": 20,
+      "max": 48,
+      "step": 2,
+      "unit": "px",
+      "default": 28
+    },
+    {
+      "type": "range",
+      "id": "faq_question_size",
+      "label": "FAQ question size",
+      "min": 11,
+      "max": 22,
+      "step": 1,
+      "unit": "px",
+      "default": 13
+    },
+    {
+      "type": "range",
+      "id": "faq_answer_size",
+      "label": "FAQ answer size",
+      "min": 12,
+      "max": 20,
+      "step": 1,
+      "unit": "px",
+      "default": 14
+    },
+    {
+      "type": "header",
+      "content": "Spacing"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "label": "Padding top (desktop)",
+      "min": 0,
+      "max": 240,
+      "step": 4,
+      "unit": "px",
+      "default": 96
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "label": "Padding bottom (desktop)",
+      "min": 0,
+      "max": 240,
+      "step": 4,
+      "unit": "px",
+      "default": 96
+    },
+    {
+      "type": "range",
+      "id": "padding_top_mobile",
+      "label": "Padding top (mobile)",
+      "min": 0,
+      "max": 140,
+      "step": 4,
+      "unit": "px",
+      "default": 56
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom_mobile",
+      "label": "Padding bottom (mobile)",
+      "min": 0,
+      "max": 140,
+      "step": 4,
+      "unit": "px",
+      "default": 56
+    }
+  ],
+  "blocks": [
+    {
+      "type": "faq",
+      "name": "FAQ item",
+      "settings": [
+        {
+          "type": "text",
+          "id": "question",
+          "label": "Question",
+          "default": "Do you offer gluten-free options?"
+        },
+        {
+          "type": "richtext",
+          "id": "answer",
+          "label": "Answer",
+          "default": "<p>While we operate in a facility that handles wheat, we offer a selection of curated gluten-sensitive flavors. Please note cross-contamination risk for severe allergies.</p>"
+        }
+      ]
+    },
+    {
+      "type": "instagram",
+      "name": "Instagram tile",
+      "settings": [
+        {
+          "type": "image_picker",
+          "id": "image",
+          "label": "Image"
+        },
+        {
+          "type": "url",
+          "id": "link",
+          "label": "Post URL"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "FAQ & Instagram",
+      "blocks": [
+        { "type": "faq", "settings": { "question": "Do you offer gluten-free options?" } },
+        { "type": "faq", "settings": { "question": "How long do the cookies stay fresh?",  "answer": "<p>Our cookies are best enjoyed within 5 days of arrival. Store in an airtight container at room temperature.</p>" } },
+        { "type": "faq", "settings": { "question": "Can I customize a gift note?",         "answer": "<p>Yes — every box can include a personalized handwritten card. Add your message at checkout.</p>" } },
+        { "type": "instagram" },
+        { "type": "instagram" },
+        { "type": "instagram" },
+        { "type": "instagram" }
+      ]
+    }
+  ]
+}
+{% endschema %}

@@ -1,0 +1,721 @@
+{%- liquid
+  assign s = section.settings
+  assign section_id = 'cm-flavors-' | append: section.id
+-%}
+
+<style>
+  #{{ section_id }} {
+    --cm-fl-bg: {{ s.bg_color }};
+    --cm-fl-text: {{ s.text_color }};
+    --cm-fl-muted: {{ s.muted_color }};
+    --cm-fl-accent: {{ s.accent_color }};
+    --cm-fl-card-bg: {{ s.card_bg_color }};
+    --cm-fl-card-text: {{ s.card_text_color }};
+    --cm-fl-card-tag: {{ s.card_tag_color }};
+    --cm-fl-arrow-bg: {{ s.arrow_bg_color }};
+    --cm-fl-arrow-text: {{ s.arrow_text_color }};
+    --cm-fl-arrow-bg-hover: {{ s.arrow_bg_hover }};
+    --cm-fl-eyebrow-size: {{ s.eyebrow_size }}px;
+    --cm-fl-heading-size: {{ s.heading_size }}px;
+    --cm-fl-heading-size-mob: {{ s.heading_size_mobile }}px;
+    --cm-fl-card-title-size: {{ s.card_title_size }}px;
+    --cm-fl-card-desc-size: {{ s.card_desc_size }}px;
+    --cm-fl-card-tag-size: {{ s.card_tag_size }}px;
+    --cm-fl-card-w: {{ s.card_width }}px;
+    --cm-fl-card-h: {{ s.card_image_height }}px;
+    --cm-fl-card-radius: {{ s.card_radius }}px;
+    --cm-fl-card-gap: {{ s.card_gap }}px;
+    --cm-fl-pad-top: {{ s.padding_top }}px;
+    --cm-fl-pad-bottom: {{ s.padding_bottom }}px;
+    --cm-fl-pad-top-mob: {{ s.padding_top_mobile }}px;
+    --cm-fl-pad-bottom-mob: {{ s.padding_bottom_mobile }}px;
+  }
+
+  #{{ section_id }} .cm-fl {
+    background-color: var(--cm-fl-bg);
+    color: var(--cm-fl-text);
+    padding-block: var(--cm-fl-pad-top-mob) var(--cm-fl-pad-bottom-mob);
+  }
+
+  @media (min-width: 750px) {
+    #{{ section_id }} .cm-fl {
+      padding-block: var(--cm-fl-pad-top) var(--cm-fl-pad-bottom);
+    }
+  }
+
+  #{{ section_id }} .cm-fl__container {
+    max-width: 1500px;
+    margin: 0 auto;
+    padding-inline: 20px;
+  }
+
+  @media (min-width: 750px) {
+    #{{ section_id }} .cm-fl__container {
+      padding-inline: 48px;
+    }
+  }
+
+  #{{ section_id }} .cm-fl__header {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 24px;
+    margin-bottom: 36px;
+    flex-wrap: wrap;
+  }
+
+  #{{ section_id }} .cm-fl__heading-wrap { flex: 1 1 auto; }
+
+  #{{ section_id }} .cm-fl__eyebrow {
+    color: var(--cm-fl-muted);
+    font-size: var(--cm-fl-eyebrow-size);
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    font-weight: 500;
+    margin: 0 0 12px 0;
+  }
+
+  #{{ section_id }} .cm-fl__heading {
+    font-family: {{ s.heading_font.family | default: "'Playfair Display', serif" }}, {{ s.heading_font.fallback_families | default: "serif" }};
+    font-style: {{ s.heading_font.style }};
+    font-weight: {{ s.heading_font.weight | default: 400 }};
+    font-size: var(--cm-fl-heading-size-mob);
+    line-height: 1.1;
+    margin: 0;
+    color: var(--cm-fl-text);
+  }
+
+  @media (min-width: 750px) {
+    #{{ section_id }} .cm-fl__heading {
+      font-size: var(--cm-fl-heading-size);
+    }
+  }
+
+  #{{ section_id }} .cm-fl__arrows {
+    display: flex;
+    gap: 8px;
+  }
+
+  #{{ section_id }} .cm-fl__arrow {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background-color: var(--cm-fl-arrow-bg);
+    color: var(--cm-fl-arrow-text);
+    border: 1px solid {{ s.arrow_border_color }};
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.25s ease;
+  }
+
+  #{{ section_id }} .cm-fl__arrow:hover {
+    background-color: var(--cm-fl-arrow-bg-hover);
+  }
+
+  #{{ section_id }} .cm-fl__arrow:disabled {
+    opacity: 0.35;
+    cursor: not-allowed;
+  }
+
+  #{{ section_id }} .cm-fl__scroller {
+    display: flex;
+    gap: var(--cm-fl-card-gap);
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+    scroll-behavior: smooth;
+    padding-bottom: 4px;
+  }
+
+  #{{ section_id }} .cm-fl__scroller::-webkit-scrollbar {
+    display: none;
+  }
+
+  #{{ section_id }} .cm-fl__card {
+    flex: 0 0 var(--cm-fl-card-w);
+    scroll-snap-align: start;
+    background-color: var(--cm-fl-card-bg);
+    color: var(--cm-fl-card-text);
+    border-radius: var(--cm-fl-card-radius);
+    overflow: hidden;
+    text-decoration: none;
+    display: flex;
+    flex-direction: column;
+    transition: transform 0.4s ease, box-shadow 0.4s ease;
+  }
+
+  #{{ section_id }} .cm-fl__card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 12px 32px rgba(0,0,0,0.08);
+  }
+
+  #{{ section_id }} .cm-fl__card-media {
+    position: relative;
+    width: 100%;
+    height: var(--cm-fl-card-h);
+    overflow: hidden;
+    background-color: #f0ece5;
+  }
+
+  #{{ section_id }} .cm-fl__card-media img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.6s ease;
+  }
+
+  #{{ section_id }} .cm-fl__card:hover .cm-fl__card-media img {
+    transform: scale(1.04);
+  }
+
+  #{{ section_id }} .cm-fl__card-body {
+    padding: 22px 24px 26px 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    flex: 1;
+  }
+
+  #{{ section_id }} .cm-fl__card-title {
+    font-family: {{ s.heading_font.family | default: "'Playfair Display', serif" }}, {{ s.heading_font.fallback_families | default: "serif" }};
+    font-style: {{ s.heading_font.style }};
+    font-weight: {{ s.heading_font.weight | default: 400 }};
+    font-size: var(--cm-fl-card-title-size);
+    margin: 0;
+    line-height: 1.2;
+    color: var(--cm-fl-card-text);
+  }
+
+  #{{ section_id }} .cm-fl__card-desc {
+    color: var(--cm-fl-muted);
+    font-size: var(--cm-fl-card-desc-size);
+    line-height: 1.5;
+    margin: 0;
+  }
+
+  #{{ section_id }} .cm-fl__card-tag {
+    margin-top: auto;
+    padding-top: 12px;
+    color: var(--cm-fl-card-tag);
+    font-size: var(--cm-fl-card-tag-size);
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    font-weight: 500;
+  }
+
+  @media (max-width: 749px) {
+    #{{ section_id }} .cm-fl__card {
+      flex: 0 0 calc(var(--cm-fl-card-w) * 0.82);
+    }
+    #{{ section_id }} .cm-fl__arrows {
+      display: {% if s.show_arrows_mobile %}flex{% else %}none{% endif %};
+    }
+  }
+</style>
+
+<section id="{{ section_id }}" class="cm-fl-section">
+  <div class="cm-fl">
+    <div class="cm-fl__container">
+      <div class="cm-fl__header">
+        <div class="cm-fl__heading-wrap">
+          {%- if s.eyebrow != blank -%}
+            <p class="cm-fl__eyebrow">{{ s.eyebrow }}</p>
+          {%- endif -%}
+          {%- if s.heading != blank -%}
+            <h2 class="cm-fl__heading">{{ s.heading }}</h2>
+          {%- endif -%}
+        </div>
+
+        {%- if s.show_arrows and section.blocks.size > 1 -%}
+          <div class="cm-fl__arrows">
+            <button type="button" class="cm-fl__arrow" aria-label="Scroll left" data-cm-fl-prev>
+              <svg
+                width="16"
+                height="16"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <polyline points="15 18 9 12 15 6"></polyline>
+              </svg>
+            </button>
+            <button type="button" class="cm-fl__arrow" aria-label="Scroll right" data-cm-fl-next>
+              <svg
+                width="16"
+                height="16"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <polyline points="9 18 15 12 9 6"></polyline>
+              </svg>
+            </button>
+          </div>
+        {%- endif -%}
+      </div>
+
+      <div class="cm-fl__scroller" data-cm-fl-scroller>
+        {%- if s.use_collection and s.collection != blank -%}
+          {%- assign products = collections[s.collection].products | slice: 0, s.max_items -%}
+          {%- for product in products -%}
+            <a href="{{ product.url }}" class="cm-fl__card" {{ block.shopify_attributes }}>
+              <div class="cm-fl__card-media">
+                {%- if product.featured_image != blank -%}
+                  <img
+                    src="{{ product.featured_image | image_url: width: 600 }}"
+                    srcset="{{ product.featured_image | image_url: width: 400 }} 400w, {{ product.featured_image | image_url: width: 600 }} 600w, {{ product.featured_image | image_url: width: 900 }} 900w"
+                    sizes="(min-width:750px) 380px, 320px"
+                    alt="{{ product.featured_image.alt | default: product.title | escape }}"
+                    loading="lazy"
+                    width="{{ product.featured_image.width }}"
+                    height="{{ product.featured_image.height }}"
+                  >
+                {%- else -%}
+                  {{ 'product-1' | placeholder_svg_tag: '' }}
+                {%- endif -%}
+              </div>
+              <div class="cm-fl__card-body">
+                <h3 class="cm-fl__card-title">{{ product.title }}</h3>
+                {%- if product.description != blank -%}
+                  <p class="cm-fl__card-desc">{{ product.description | strip_html | truncate: 110 }}</p>
+                {%- endif -%}
+                {%- if product.metafields.custom.tag != blank -%}
+                  <span class="cm-fl__card-tag">{{ product.metafields.custom.tag }}</span>
+                {%- endif -%}
+              </div>
+            </a>
+          {%- endfor -%}
+        {%- else -%}
+          {%- for block in section.blocks -%}
+            {%- assign b = block.settings -%}
+            <a href="{{ b.link | default: '#' }}" class="cm-fl__card" {{ block.shopify_attributes }}>
+              <div class="cm-fl__card-media">
+                {%- if b.image != blank -%}
+                  <img
+                    src="{{ b.image | image_url: width: 600 }}"
+                    srcset="{{ b.image | image_url: width: 400 }} 400w, {{ b.image | image_url: width: 600 }} 600w, {{ b.image | image_url: width: 900 }} 900w"
+                    sizes="(min-width:750px) 380px, 320px"
+                    alt="{{ b.image.alt | default: b.title | escape }}"
+                    loading="lazy"
+                    width="{{ b.image.width }}"
+                    height="{{ b.image.height }}"
+                  >
+                {%- else -%}
+                  {{ 'product-1' | placeholder_svg_tag: '' }}
+                {%- endif -%}
+              </div>
+              <div class="cm-fl__card-body">
+                {%- if b.title != blank -%}
+                  <h3 class="cm-fl__card-title">{{ b.title }}</h3>
+                {%- endif -%}
+                {%- if b.description != blank -%}
+                  <p class="cm-fl__card-desc">{{ b.description }}</p>
+                {%- endif -%}
+                {%- if b.tag != blank -%}
+                  <span class="cm-fl__card-tag">{{ b.tag }}</span>
+                {%- endif -%}
+              </div>
+            </a>
+          {%- endfor -%}
+        {%- endif -%}
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  (function () {
+    var root = document.getElementById('{{ section_id }}');
+    if (!root) return;
+    var scroller = root.querySelector('[data-cm-fl-scroller]');
+    var prev = root.querySelector('[data-cm-fl-prev]');
+    var next = root.querySelector('[data-cm-fl-next]');
+    if (!scroller) return;
+
+    function step() {
+      var card = scroller.querySelector('.cm-fl__card');
+      if (!card) return 320;
+      var rect = card.getBoundingClientRect();
+      return rect.width + 16;
+    }
+
+    function updateButtons() {
+      if (!prev || !next) return;
+      prev.disabled = scroller.scrollLeft <= 4;
+      next.disabled = scroller.scrollLeft + scroller.clientWidth >= scroller.scrollWidth - 4;
+    }
+
+    if (prev)
+      prev.addEventListener('click', function () {
+        scroller.scrollBy({ left: -step(), behavior: 'smooth' });
+      });
+    if (next)
+      next.addEventListener('click', function () {
+        scroller.scrollBy({ left: step(), behavior: 'smooth' });
+      });
+    scroller.addEventListener('scroll', updateButtons, { passive: true });
+    window.addEventListener('resize', updateButtons);
+    updateButtons();
+  })();
+</script>
+
+{% schema %}
+{
+  "name": "Signature Flavors",
+  "tag": "section",
+  "class": "cm-fl-section-wrapper",
+  "max_blocks": 16,
+  "settings": [
+    {
+      "type": "header",
+      "content": "Content"
+    },
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "label": "Eyebrow (small uppercase label)",
+      "default": "The Collection"
+    },
+    {
+      "type": "inline_richtext",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Signature Flavors"
+    },
+    {
+      "type": "header",
+      "content": "Data source"
+    },
+    {
+      "type": "checkbox",
+      "id": "use_collection",
+      "label": "Pull from a Shopify collection",
+      "default": false,
+      "info": "When ON, products are loaded from the chosen collection. When OFF, custom cards (blocks) below are shown."
+    },
+    {
+      "type": "collection",
+      "id": "collection",
+      "label": "Collection (when source is collection)"
+    },
+    {
+      "type": "range",
+      "id": "max_items",
+      "label": "Max products from collection",
+      "min": 2,
+      "max": 16,
+      "step": 1,
+      "default": 8
+    },
+    {
+      "type": "header",
+      "content": "Controls"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_arrows",
+      "label": "Show scroll arrows",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_arrows_mobile",
+      "label": "Show arrows on mobile",
+      "default": false
+    },
+    {
+      "type": "header",
+      "content": "Card layout"
+    },
+    {
+      "type": "range",
+      "id": "card_width",
+      "label": "Card width",
+      "min": 240,
+      "max": 520,
+      "step": 10,
+      "unit": "px",
+      "default": 320
+    },
+    {
+      "type": "range",
+      "id": "card_image_height",
+      "label": "Card image height",
+      "min": 180,
+      "max": 480,
+      "step": 10,
+      "unit": "px",
+      "default": 300
+    },
+    {
+      "type": "range",
+      "id": "card_radius",
+      "label": "Card corner radius",
+      "min": 0,
+      "max": 40,
+      "step": 1,
+      "unit": "px",
+      "default": 4
+    },
+    {
+      "type": "range",
+      "id": "card_gap",
+      "label": "Gap between cards",
+      "min": 4,
+      "max": 48,
+      "step": 2,
+      "unit": "px",
+      "default": 16
+    },
+    {
+      "type": "header",
+      "content": "Colors — Section"
+    },
+    {
+      "type": "color",
+      "id": "bg_color",
+      "label": "Section background",
+      "default": "#f5f1ea"
+    },
+    {
+      "type": "color",
+      "id": "text_color",
+      "label": "Heading text",
+      "default": "#1a1a1a"
+    },
+    {
+      "type": "color",
+      "id": "muted_color",
+      "label": "Eyebrow / description (muted)",
+      "default": "#7a6f5e"
+    },
+    {
+      "type": "color",
+      "id": "accent_color",
+      "label": "Accent color",
+      "default": "#c9a961"
+    },
+    {
+      "type": "header",
+      "content": "Colors — Card"
+    },
+    {
+      "type": "color",
+      "id": "card_bg_color",
+      "label": "Card background",
+      "default": "#ffffff"
+    },
+    {
+      "type": "color",
+      "id": "card_text_color",
+      "label": "Card title text",
+      "default": "#1a1a1a"
+    },
+    {
+      "type": "color",
+      "id": "card_tag_color",
+      "label": "Card tag color",
+      "default": "#c9a961"
+    },
+    {
+      "type": "header",
+      "content": "Colors — Arrows"
+    },
+    {
+      "type": "color",
+      "id": "arrow_bg_color",
+      "label": "Arrow background",
+      "default": "#ffffff"
+    },
+    {
+      "type": "color",
+      "id": "arrow_text_color",
+      "label": "Arrow icon color",
+      "default": "#1a1a1a"
+    },
+    {
+      "type": "color",
+      "id": "arrow_border_color",
+      "label": "Arrow border color",
+      "default": "#e0d9cc"
+    },
+    {
+      "type": "color",
+      "id": "arrow_bg_hover",
+      "label": "Arrow background (hover)",
+      "default": "#f5f1ea"
+    },
+    {
+      "type": "header",
+      "content": "Typography"
+    },
+    {
+      "type": "font_picker",
+      "id": "heading_font",
+      "label": "Heading & card title font",
+      "default": "playfair_display_n4"
+    },
+    {
+      "type": "range",
+      "id": "eyebrow_size",
+      "label": "Eyebrow size",
+      "min": 10,
+      "max": 18,
+      "step": 1,
+      "unit": "px",
+      "default": 12
+    },
+    {
+      "type": "range",
+      "id": "heading_size",
+      "label": "Heading size (desktop)",
+      "min": 24,
+      "max": 80,
+      "step": 2,
+      "unit": "px",
+      "default": 48
+    },
+    {
+      "type": "range",
+      "id": "heading_size_mobile",
+      "label": "Heading size (mobile)",
+      "min": 20,
+      "max": 56,
+      "step": 2,
+      "unit": "px",
+      "default": 32
+    },
+    {
+      "type": "range",
+      "id": "card_title_size",
+      "label": "Card title size",
+      "min": 14,
+      "max": 36,
+      "step": 1,
+      "unit": "px",
+      "default": 22
+    },
+    {
+      "type": "range",
+      "id": "card_desc_size",
+      "label": "Card description size",
+      "min": 11,
+      "max": 18,
+      "step": 1,
+      "unit": "px",
+      "default": 13
+    },
+    {
+      "type": "range",
+      "id": "card_tag_size",
+      "label": "Card tag size",
+      "min": 9,
+      "max": 16,
+      "step": 1,
+      "unit": "px",
+      "default": 10
+    },
+    {
+      "type": "header",
+      "content": "Spacing"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "label": "Padding top (desktop)",
+      "min": 0,
+      "max": 200,
+      "step": 4,
+      "unit": "px",
+      "default": 80
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "label": "Padding bottom (desktop)",
+      "min": 0,
+      "max": 200,
+      "step": 4,
+      "unit": "px",
+      "default": 80
+    },
+    {
+      "type": "range",
+      "id": "padding_top_mobile",
+      "label": "Padding top (mobile)",
+      "min": 0,
+      "max": 120,
+      "step": 4,
+      "unit": "px",
+      "default": 56
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom_mobile",
+      "label": "Padding bottom (mobile)",
+      "min": 0,
+      "max": 120,
+      "step": 4,
+      "unit": "px",
+      "default": 56
+    }
+  ],
+  "blocks": [
+    {
+      "type": "flavor",
+      "name": "Flavor card",
+      "settings": [
+        {
+          "type": "image_picker",
+          "id": "image",
+          "label": "Image"
+        },
+        {
+          "type": "text",
+          "id": "title",
+          "label": "Title",
+          "default": "Chocolate Chip"
+        },
+        {
+          "type": "textarea",
+          "id": "description",
+          "label": "Description",
+          "default": "Our foundation. Brown butter base with 70% dark cocoa chunks and Maldon salt."
+        },
+        {
+          "type": "text",
+          "id": "tag",
+          "label": "Tag (small uppercase label)",
+          "default": "Classic Signature"
+        },
+        {
+          "type": "url",
+          "id": "link",
+          "label": "Card link"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Signature Flavors",
+      "blocks": [
+        { "type": "flavor", "settings": { "title": "Chocolate Chip", "tag": "Classic Signature" } },
+        { "type": "flavor", "settings": { "title": "Cookies N Cream", "tag": "Indulgent" } },
+        { "type": "flavor", "settings": { "title": "Lotus Biscoff", "tag": "Seasonal Favorite" } },
+        { "type": "flavor", "settings": { "title": "Snickerdoodle", "tag": "Heritage Blend" } },
+        { "type": "flavor", "settings": { "title": "Birthday Cake", "tag": "Celebration" } }
+      ]
+    }
+  ]
+}
+{% endschema %}

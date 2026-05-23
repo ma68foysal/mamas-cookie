@@ -1,0 +1,59 @@
+{
+  "type": "footer",
+  "name": "Footer",
+  "sections": {
+    "footer": {
+      "type": "footer",
+      "blocks": {
+        "h_1":   { "type": "hours_row", "settings": { "text": "Monday to Friday – 8:30am to 5pm" } },
+        "h_2":   { "type": "hours_row", "settings": { "text": "Saturday – 8am to 2pm" } },
+        "h_3":   { "type": "hours_row", "settings": { "text": "Sunday & Public Holiday – CLOSED" } },
+        "lnk_1": { "type": "link",      "settings": { "label": "About us",        "url": "/pages/about" } },
+        "lnk_2": { "type": "link",      "settings": { "label": "Our cookies",     "url": "/collections/all" } },
+        "lnk_3": { "type": "link",      "settings": { "label": "Our pricing",     "url": "/pages/pricing" } },
+        "lnk_4": { "type": "link",      "settings": { "label": "Catering Options","url": "/pages/catering" } },
+        "lnk_5": { "type": "link",      "settings": { "label": "Contact us",      "url": "/pages/contact" } }
+      },
+      "block_order": ["h_1", "h_2", "h_3", "lnk_1", "lnk_2", "lnk_3", "lnk_4", "lnk_5"],
+      "settings": {
+        "brand_name": "Mamas Dozens",
+        "logo_height": 96,
+        "logo_height_mobile": 72,
+        "brand_size": 32,
+        "hours_title": "Business Hours",
+        "location_title": "Our store location",
+        "links_title": "Other links",
+        "address": "<p>Missouri, USA</p>",
+        "directions_label": "Get directions",
+        "directions_url": "",
+        "btn_radius": 100,
+        "btn_text_size": 15,
+        "copyright": "© [year] Mamas Dozens Cookie Co.",
+        "credit": "Created and managed by NexaLance",
+        "bottom_text_size": 13,
+        "outer_bg_color": "#f5f1ea",
+        "bg_color": "#0f0f0f",
+        "text_color": "#ffffff",
+        "muted_color": "#a8a195",
+        "accent_color": "#c9a961",
+        "link_color": "#ffffff",
+        "link_hover_color": "#c9a961",
+        "border_color": "#2e2e2e",
+        "btn_bg_color": "#ffffff",
+        "btn_text_color": "#0f0f0f",
+        "btn_bg_hover": "#c9a961",
+        "btn_text_hover": "#0f0f0f",
+        "title_size": 18,
+        "text_size": 15,
+        "top_corner_radius": 56,
+        "top_corner_radius_mobile": 28,
+        "outer_top_padding": 80,
+        "padding_top": 72,
+        "padding_bottom": 40,
+        "padding_top_mobile": 56,
+        "padding_bottom_mobile": 32
+      }
+    }
+  },
+  "order": ["footer"]
+}

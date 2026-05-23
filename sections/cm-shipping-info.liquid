@@ -1,0 +1,438 @@
+{%- liquid
+  assign s = section.settings
+  assign section_id = 'cm-ship-' | append: section.id
+-%}
+
+<style>
+  #{{ section_id }} {
+    --cm-sh-bg: {{ s.bg_color }};
+    --cm-sh-card-bg: {{ s.card_bg_color }};
+    --cm-sh-border: {{ s.border_color }};
+    --cm-sh-text: {{ s.text_color }};
+    --cm-sh-muted: {{ s.muted_color }};
+    --cm-sh-icon-bg: {{ s.icon_bg_color }};
+    --cm-sh-icon-color: {{ s.icon_color }};
+    --cm-sh-title-size: {{ s.title_size }}px;
+    --cm-sh-desc-size: {{ s.desc_size }}px;
+    --cm-sh-card-radius: {{ s.card_radius }}px;
+    --cm-sh-pad-top: {{ s.padding_top }}px;
+    --cm-sh-pad-bottom: {{ s.padding_bottom }}px;
+    --cm-sh-pad-top-mob: {{ s.padding_top_mobile }}px;
+    --cm-sh-pad-bottom-mob: {{ s.padding_bottom_mobile }}px;
+  }
+
+  #{{ section_id }} .cm-sh {
+    background-color: var(--cm-sh-bg);
+    color: var(--cm-sh-text);
+    padding-block: var(--cm-sh-pad-top-mob) var(--cm-sh-pad-bottom-mob);
+  }
+
+  @media (min-width: 750px) {
+    #{{ section_id }} .cm-sh {
+      padding-block: var(--cm-sh-pad-top) var(--cm-sh-pad-bottom);
+    }
+  }
+
+  #{{ section_id }} .cm-sh__container {
+    max-width: 1280px;
+    margin: 0 auto;
+    padding-inline: 20px;
+  }
+
+  @media (min-width: 750px) {
+    #{{ section_id }} .cm-sh__container {
+      padding-inline: 48px;
+    }
+  }
+
+  #{{ section_id }} .cm-sh__grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+
+  @media (min-width: 750px) {
+    #{{ section_id }} .cm-sh__grid {
+      grid-template-columns: repeat({{ s.columns }}, 1fr);
+      gap: 20px;
+    }
+  }
+
+  #{{ section_id }} .cm-sh__item {
+    background-color: var(--cm-sh-card-bg);
+    border: 1px solid var(--cm-sh-border);
+    border-radius: var(--cm-sh-card-radius);
+    padding: 22px 24px;
+    display: flex;
+    align-items: flex-start;
+    gap: 16px;
+  }
+
+  #{{ section_id }} .cm-sh__icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 8px;
+    background-color: var(--cm-sh-icon-bg);
+    color: var(--cm-sh-icon-color);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  #{{ section_id }} .cm-sh__icon img {
+    width: 22px;
+    height: 22px;
+    object-fit: contain;
+  }
+
+  #{{ section_id }} .cm-sh__body {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  #{{ section_id }} .cm-sh__title {
+    margin: 0;
+    color: var(--cm-sh-text);
+    font-family: {{ s.title_font.family | default: "'Playfair Display', serif" }}, {{ s.title_font.fallback_families | default: "serif" }};
+    font-style: {{ s.title_font.style }};
+    font-weight: {{ s.title_font.weight | default: 400 }};
+    font-size: var(--cm-sh-title-size);
+    line-height: 1.2;
+  }
+
+  #{{ section_id }} .cm-sh__desc {
+    margin: 0;
+    color: var(--cm-sh-muted);
+    font-size: var(--cm-sh-desc-size);
+    line-height: 1.55;
+  }
+</style>
+
+<section id="{{ section_id }}" class="cm-sh-section">
+  <div class="cm-sh">
+    <div class="cm-sh__container">
+      <div class="cm-sh__grid">
+        {%- for block in section.blocks -%}
+          {%- assign b = block.settings -%}
+          <div class="cm-sh__item" {{ block.shopify_attributes }}>
+            {%- if b.icon != blank -%}
+              <div class="cm-sh__icon">
+                <img src="{{ b.icon | image_url: width: 64 }}" alt="" loading="lazy" width="22" height="22">
+              </div>
+            {%- else -%}
+              <div class="cm-sh__icon">
+                {%- case b.preset_icon -%}
+                  {%- when 'truck' -%}
+                    <svg
+                      width="22"
+                      height="22"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="1.6"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                    >
+                      <rect x="1" y="3" width="15" height="13"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/>
+                    </svg>
+                  {%- when 'package' -%}
+                    <svg
+                      width="22"
+                      height="22"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="1.6"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                    >
+                      <line x1="16.5" y1="9.4" x2="7.5" y2="4.21"/><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/>
+                    </svg>
+                  {%- when 'map-pin' -%}
+                    <svg
+                      width="22"
+                      height="22"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="1.6"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                    >
+                      <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/>
+                    </svg>
+                  {%- when 'clock' -%}
+                    <svg
+                      width="22"
+                      height="22"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="1.6"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                    >
+                      <circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>
+                    </svg>
+                  {%- when 'gift' -%}
+                    <svg
+                      width="22"
+                      height="22"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="1.6"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                    >
+                      <polyline points="20 12 20 22 4 22 4 12"/><rect x="2" y="7" width="20" height="5"/><line x1="12" y1="22" x2="12" y2="7"/><path d="M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7z"/><path d="M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"/>
+                    </svg>
+                  {%- else -%}
+                    <svg
+                      width="22"
+                      height="22"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="1.6"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                    >
+                      <path d="M12 2l2.39 4.84L20 8l-4 3.9.94 5.5L12 14.77 7.06 17.4 8 11.9 4 8l5.61-1.16L12 2z"/>
+                    </svg>
+                {%- endcase -%}
+              </div>
+            {%- endif -%}
+
+            <div class="cm-sh__body">
+              {%- if b.title != blank -%}
+                <h3 class="cm-sh__title">{{ b.title }}</h3>
+              {%- endif -%}
+              {%- if b.description != blank -%}
+                <p class="cm-sh__desc">{{ b.description }}</p>
+              {%- endif -%}
+            </div>
+          </div>
+        {%- endfor -%}
+      </div>
+    </div>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Shipping & Delivery Info",
+  "tag": "section",
+  "class": "cm-sh-section-wrapper",
+  "max_blocks": 4,
+  "settings": [
+    {
+      "type": "header",
+      "content": "Layout"
+    },
+    {
+      "type": "range",
+      "id": "columns",
+      "label": "Desktop columns",
+      "min": 1,
+      "max": 4,
+      "step": 1,
+      "default": 2
+    },
+    {
+      "type": "range",
+      "id": "card_radius",
+      "label": "Card corner radius",
+      "min": 0,
+      "max": 24,
+      "step": 1,
+      "unit": "px",
+      "default": 8
+    },
+    {
+      "type": "header",
+      "content": "Colors"
+    },
+    {
+      "type": "color",
+      "id": "bg_color",
+      "label": "Section background",
+      "default": "#ffffff"
+    },
+    {
+      "type": "color",
+      "id": "card_bg_color",
+      "label": "Card background",
+      "default": "#ffffff"
+    },
+    {
+      "type": "color",
+      "id": "border_color",
+      "label": "Card border",
+      "default": "#e8e4dc"
+    },
+    {
+      "type": "color",
+      "id": "text_color",
+      "label": "Title text",
+      "default": "#1a1a1a"
+    },
+    {
+      "type": "color",
+      "id": "muted_color",
+      "label": "Description text",
+      "default": "#6b6b6b"
+    },
+    {
+      "type": "color",
+      "id": "icon_bg_color",
+      "label": "Icon background",
+      "default": "#f8f4eb"
+    },
+    {
+      "type": "color",
+      "id": "icon_color",
+      "label": "Icon color",
+      "default": "#c9a961"
+    },
+    {
+      "type": "header",
+      "content": "Typography"
+    },
+    {
+      "type": "font_picker",
+      "id": "title_font",
+      "label": "Title font",
+      "default": "playfair_display_i4"
+    },
+    {
+      "type": "range",
+      "id": "title_size",
+      "label": "Title size",
+      "min": 14,
+      "max": 32,
+      "step": 1,
+      "unit": "px",
+      "default": 18
+    },
+    {
+      "type": "range",
+      "id": "desc_size",
+      "label": "Description size",
+      "min": 11,
+      "max": 18,
+      "step": 1,
+      "unit": "px",
+      "default": 13
+    },
+    {
+      "type": "header",
+      "content": "Spacing"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "label": "Padding top (desktop)",
+      "min": 0,
+      "max": 160,
+      "step": 4,
+      "unit": "px",
+      "default": 24
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "label": "Padding bottom (desktop)",
+      "min": 0,
+      "max": 160,
+      "step": 4,
+      "unit": "px",
+      "default": 24
+    },
+    {
+      "type": "range",
+      "id": "padding_top_mobile",
+      "label": "Padding top (mobile)",
+      "min": 0,
+      "max": 120,
+      "step": 4,
+      "unit": "px",
+      "default": 16
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom_mobile",
+      "label": "Padding bottom (mobile)",
+      "min": 0,
+      "max": 120,
+      "step": 4,
+      "unit": "px",
+      "default": 16
+    }
+  ],
+  "blocks": [
+    {
+      "type": "info",
+      "name": "Info card",
+      "settings": [
+        {
+          "type": "select",
+          "id": "preset_icon",
+          "label": "Preset icon",
+          "options": [
+            { "value": "truck", "label": "Truck" },
+            { "value": "package", "label": "Package" },
+            { "value": "map-pin", "label": "Map pin" },
+            { "value": "clock", "label": "Clock" },
+            { "value": "gift", "label": "Gift" },
+            { "value": "star", "label": "Star" }
+          ],
+          "default": "package"
+        },
+        {
+          "type": "image_picker",
+          "id": "icon",
+          "label": "Custom icon image (overrides preset)"
+        },
+        {
+          "type": "text",
+          "id": "title",
+          "label": "Title",
+          "default": "Statewide Shipping"
+        },
+        {
+          "type": "textarea",
+          "id": "description",
+          "label": "Description",
+          "default": "We ship our handcrafted dozens fresh across the entire state. Every order is vacuum-sealed and gift-wrapped to ensure boutique-quality arrival."
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Shipping & Delivery Info",
+      "blocks": [
+        {
+          "type": "info",
+          "settings": {
+            "preset_icon": "package",
+            "title": "Statewide Shipping",
+            "description": "We ship our handcrafted dozens fresh across the entire state. Every order is vacuum-sealed and gift-wrapped to ensure boutique-quality arrival."
+          }
+        },
+        {
+          "type": "info",
+          "settings": {
+            "preset_icon": "truck",
+            "title": "Local White-Glove Delivery",
+            "description": "Available for select zip codes. Enter your location at checkout to see if you're eligible for our same-day hand-delivery service."
+          }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

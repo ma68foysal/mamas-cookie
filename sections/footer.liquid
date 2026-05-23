@@ -1,0 +1,716 @@
+{%- liquid
+  assign s = section.settings
+  assign section_id = 'footer-' | append: section.id
+
+  assign hours = section.blocks | where: 'type', 'hours_row'
+  assign links = section.blocks | where: 'type', 'link'
+  assign socials = section.blocks | where: 'type', 'social'
+-%}
+
+<style>
+  #{{ section_id }} {
+    --cmft-outer-bg: {{ s.outer_bg_color }};
+    --cmft-bg: {{ s.bg_color }};
+    --cmft-text: {{ s.text_color }};
+    --cmft-muted: {{ s.muted_color }};
+    --cmft-accent: {{ s.accent_color }};
+    --cmft-link: {{ s.link_color }};
+    --cmft-link-hover: {{ s.link_hover_color }};
+    --cmft-border: {{ s.border_color }};
+    --cmft-btn-bg: {{ s.btn_bg_color }};
+    --cmft-btn-text: {{ s.btn_text_color }};
+    --cmft-btn-bg-hover: {{ s.btn_bg_hover }};
+    --cmft-btn-text-hover: {{ s.btn_text_hover }};
+    --cmft-title-size: {{ s.title_size }}px;
+    --cmft-text-size: {{ s.text_size }}px;
+    --cmft-radius-top: {{ s.top_corner_radius }}px;
+    --cmft-radius-top-mob: {{ s.top_corner_radius_mobile }}px;
+    --cmft-logo-h: {{ s.logo_height }}px;
+    --cmft-logo-h-mob: {{ s.logo_height_mobile }}px;
+    --cmft-pad-top: {{ s.padding_top }}px;
+    --cmft-pad-bottom: {{ s.padding_bottom }}px;
+    --cmft-pad-top-mob: {{ s.padding_top_mobile }}px;
+    --cmft-pad-bottom-mob: {{ s.padding_bottom_mobile }}px;
+  }
+
+  #{{ section_id }} .cmft-outer {
+    background-color: var(--cmft-outer-bg);
+    padding-top: {{ s.outer_top_padding }}px;
+  }
+
+  #{{ section_id }} .cmft {
+    background-color: var(--cmft-bg);
+    color: var(--cmft-text);
+    border-top-left-radius: var(--cmft-radius-top-mob);
+    border-top-right-radius: var(--cmft-radius-top-mob);
+    padding-block: var(--cmft-pad-top-mob) var(--cmft-pad-bottom-mob);
+  }
+
+  @media (min-width: 750px) {
+    #{{ section_id }} .cmft {
+      border-top-left-radius: var(--cmft-radius-top);
+      border-top-right-radius: var(--cmft-radius-top);
+      padding-block: var(--cmft-pad-top) var(--cmft-pad-bottom);
+    }
+  }
+
+  #{{ section_id }} .cmft__container {
+    max-width: 1400px;
+    margin: 0 auto;
+    padding-inline: 24px;
+  }
+
+  @media (min-width: 750px) {
+    #{{ section_id }} .cmft__container {
+      padding-inline: 56px;
+    }
+  }
+
+  #{{ section_id }} .cmft__logo-wrap {
+    text-align: center;
+    margin-bottom: 48px;
+  }
+
+  #{{ section_id }} .cmft__logo {
+    height: var(--cmft-logo-h-mob);
+    width: auto;
+    display: inline-block;
+  }
+
+  @media (min-width: 750px) {
+    #{{ section_id }} .cmft__logo {
+      height: var(--cmft-logo-h);
+    }
+  }
+
+  #{{ section_id }} .cmft__brand-text {
+    margin: 0;
+    color: var(--cmft-accent);
+    font-family: {{ s.brand_font.family | default: "'Playfair Display', serif" }}, {{ s.brand_font.fallback_families | default: "serif" }};
+    font-style: {{ s.brand_font.style }};
+    font-weight: {{ s.brand_font.weight | default: 400 }};
+    font-size: {{ s.brand_size }}px;
+    line-height: 1.1;
+  }
+
+  #{{ section_id }} .cmft__grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 36px;
+  }
+
+  @media (min-width: 750px) {
+    #{{ section_id }} .cmft__grid {
+      grid-template-columns: repeat(3, 1fr);
+      gap: 48px;
+      align-items: flex-start;
+    }
+  }
+
+  #{{ section_id }} .cmft__col-title {
+    margin: 0 0 22px 0;
+    color: var(--cmft-text);
+    font-size: var(--cmft-title-size);
+    font-weight: 700;
+    line-height: 1.2;
+  }
+
+  #{{ section_id }} .cmft__hours,
+  #{{ section_id }} .cmft__links {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  #{{ section_id }} .cmft__hours li {
+    color: var(--cmft-text);
+    font-size: var(--cmft-text-size);
+    line-height: 1.55;
+  }
+
+  #{{ section_id }} .cmft__address {
+    color: var(--cmft-text);
+    font-size: var(--cmft-text-size);
+    line-height: 1.6;
+    margin: 0 0 22px 0;
+    font-style: normal;
+  }
+  #{{ section_id }} .cmft__address p { margin: 0; }
+
+  #{{ section_id }} .cmft__btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 14px 28px;
+    background-color: var(--cmft-btn-bg);
+    color: var(--cmft-btn-text);
+    border: 1px solid var(--cmft-btn-bg);
+    font-size: {{ s.btn_text_size }}px;
+    font-weight: 600;
+    text-decoration: none;
+    cursor: pointer;
+    border-radius: {{ s.btn_radius }}px;
+    transition: all 0.25s ease;
+  }
+  #{{ section_id }} .cmft__btn:hover {
+    background-color: var(--cmft-btn-bg-hover);
+    color: var(--cmft-btn-text-hover);
+    border-color: var(--cmft-btn-bg-hover);
+  }
+
+  #{{ section_id }} .cmft__links a {
+    color: var(--cmft-link);
+    font-size: var(--cmft-text-size);
+    line-height: 1.4;
+    text-decoration: none;
+    transition: color 0.2s ease;
+  }
+  #{{ section_id }} .cmft__links a:hover { color: var(--cmft-link-hover); }
+
+  #{{ section_id }} .cmft__socials {
+    display: flex;
+    justify-content: center;
+    gap: 14px;
+    margin-top: 36px;
+  }
+
+  #{{ section_id }} .cmft__social {
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    border: 1px solid var(--cmft-border);
+    color: var(--cmft-text);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    text-decoration: none;
+    transition: all 0.25s ease;
+  }
+  #{{ section_id }} .cmft__social:hover {
+    border-color: var(--cmft-accent);
+    color: var(--cmft-accent);
+  }
+
+  #{{ section_id }} .cmft__divider {
+    height: 1px;
+    background-color: var(--cmft-border);
+    margin: 48px 0 24px 0;
+  }
+
+  #{{ section_id }} .cmft__bottom {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    align-items: flex-start;
+    text-align: left;
+  }
+
+  #{{ section_id }} .cmft__copyright,
+  #{{ section_id }} .cmft__credit {
+    margin: 0;
+    color: var(--cmft-text);
+    font-size: {{ s.bottom_text_size }}px;
+    line-height: 1.6;
+  }
+
+  #{{ section_id }} .cmft__copyright { font-weight: 400; }
+  #{{ section_id }} .cmft__credit    { font-weight: 700; }
+
+  #{{ section_id }} .cmft__credit a {
+    color: inherit;
+    text-decoration: none;
+  }
+  #{{ section_id }} .cmft__credit a:hover { color: var(--cmft-accent); }
+</style>
+
+<div id="{{ section_id }}" class="cmft-section">
+  <div class="cmft-outer">
+    <div class="cmft">
+      <div class="cmft__container">
+
+        <div class="cmft__logo-wrap">
+          {%- if s.logo != blank -%}
+            <img class="cmft__logo"
+                 src="{{ s.logo | image_url: width: 600 }}"
+                 alt="{{ s.brand_name | default: shop.name | escape }}"
+                 width="{{ s.logo.width }}"
+                 height="{{ s.logo.height }}"
+                 loading="lazy">
+          {%- else -%}
+            <h3 class="cmft__brand-text">{{ s.brand_name | default: shop.name }}</h3>
+          {%- endif -%}
+        </div>
+
+        <div class="cmft__grid">
+
+          <div class="cmft__col">
+            {%- if s.hours_title != blank -%}
+              <h4 class="cmft__col-title">{{ s.hours_title }}</h4>
+            {%- endif -%}
+            {%- if hours.size > 0 -%}
+              <ul class="cmft__hours">
+                {%- for block in hours -%}
+                  <li {{ block.shopify_attributes }}>{{ block.settings.text }}</li>
+                {%- endfor -%}
+              </ul>
+            {%- endif -%}
+          </div>
+
+          <div class="cmft__col">
+            {%- if s.location_title != blank -%}
+              <h4 class="cmft__col-title">{{ s.location_title }}</h4>
+            {%- endif -%}
+            {%- if s.address != blank -%}
+              <address class="cmft__address">{{ s.address }}</address>
+            {%- endif -%}
+            {%- if s.directions_label != blank -%}
+              <a href="{{ s.directions_url | default: '#' }}" class="cmft__btn" target="_blank" rel="noopener">{{ s.directions_label }}</a>
+            {%- endif -%}
+          </div>
+
+          <div class="cmft__col">
+            {%- if s.links_title != blank -%}
+              <h4 class="cmft__col-title">{{ s.links_title }}</h4>
+            {%- endif -%}
+            {%- if links.size > 0 -%}
+              <ul class="cmft__links">
+                {%- for block in links -%}
+                  <li {{ block.shopify_attributes }}>
+                    <a href="{{ block.settings.url | default: '#' }}">{{ block.settings.label }}</a>
+                  </li>
+                {%- endfor -%}
+              </ul>
+            {%- endif -%}
+          </div>
+
+        </div>
+
+        {%- if socials.size > 0 -%}
+          <div class="cmft__socials">
+            {%- for block in socials -%}
+              {%- assign b = block.settings -%}
+              <a class="cmft__social" href="{{ b.url | default: '#' }}" aria-label="{{ b.network }}" target="_blank" rel="noopener" {{ block.shopify_attributes }}>
+                {%- case b.network -%}
+                  {%- when 'instagram' -%}
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></svg>
+                  {%- when 'facebook' -%}
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></svg>
+                  {%- when 'tiktok' -%}
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-5.2 1.74 2.89 2.89 0 0 1 2.31-4.64 2.93 2.93 0 0 1 .88.13V9.4a6.84 6.84 0 0 0-1-.05A6.33 6.33 0 0 0 5.8 20.1a6.34 6.34 0 0 0 10.86-4.43V8.41a8.16 8.16 0 0 0 4.77 1.52v-3.4a4.85 4.85 0 0 1-1.84-.84z"/></svg>
+                  {%- when 'pinterest' -%}
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="8" y1="22" x2="11" y2="13"/><line x1="12" y1="13" x2="14" y2="22"/><path d="M9 9a3 3 0 1 1 6 0c0 2-3 4-3 4"/></svg>
+                  {%- when 'youtube' -%}
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M22.54 6.42a2.78 2.78 0 0 0-1.94-2C18.88 4 12 4 12 4s-6.88 0-8.6.46a2.78 2.78 0 0 0-1.94 2A29 29 0 0 0 1 11.75a29 29 0 0 0 .46 5.33A2.78 2.78 0 0 0 3.4 19c1.72.46 8.6.46 8.6.46s6.88 0 8.6-.46a2.78 2.78 0 0 0 1.94-2 29 29 0 0 0 .46-5.25 29 29 0 0 0-.46-5.33z"/><polygon points="9.75 15.02 15.5 11.75 9.75 8.48 9.75 15.02"/></svg>
+                  {%- else -%}
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/></svg>
+                {%- endcase -%}
+              </a>
+            {%- endfor -%}
+          </div>
+        {%- endif -%}
+
+        <div class="cmft__divider">&nbsp;</div>
+
+        <div class="cmft__bottom">
+          {%- if s.copyright != blank -%}
+            <p class="cmft__copyright">{{ s.copyright | replace: '[year]', 'now' | date: '%Y' }}</p>
+          {%- else -%}
+            <p class="cmft__copyright">&copy; {{ 'now' | date: '%Y' }} {{ s.brand_name | default: shop.name }}.</p>
+          {%- endif -%}
+          {%- if s.credit != blank -%}
+            <p class="cmft__credit">{{ s.credit }}</p>
+          {%- endif -%}
+        </div>
+
+      </div>
+    </div>
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "t:names.footer",
+  "class": "section-wrapper",
+  "enabled_on": {
+    "groups": ["footer"]
+  },
+  "settings": [
+    {
+      "type": "header",
+      "content": "Logo / Brand"
+    },
+    {
+      "type": "image_picker",
+      "id": "logo",
+      "label": "Logo"
+    },
+    {
+      "type": "range",
+      "id": "logo_height",
+      "label": "Logo height (desktop)",
+      "min": 40,
+      "max": 180,
+      "step": 4,
+      "unit": "px",
+      "default": 96
+    },
+    {
+      "type": "range",
+      "id": "logo_height_mobile",
+      "label": "Logo height (mobile)",
+      "min": 30,
+      "max": 140,
+      "step": 2,
+      "unit": "px",
+      "default": 72
+    },
+    {
+      "type": "text",
+      "id": "brand_name",
+      "label": "Brand name (fallback if no logo)",
+      "default": "Mamas Dozens"
+    },
+    {
+      "type": "font_picker",
+      "id": "brand_font",
+      "label": "Brand name font",
+      "default": "playfair_display_i4"
+    },
+    {
+      "type": "range",
+      "id": "brand_size",
+      "label": "Brand name size",
+      "min": 20,
+      "max": 60,
+      "step": 1,
+      "unit": "px",
+      "default": 32
+    },
+    {
+      "type": "header",
+      "content": "Column titles"
+    },
+    {
+      "type": "text",
+      "id": "hours_title",
+      "label": "Business hours title",
+      "default": "Business Hours"
+    },
+    {
+      "type": "text",
+      "id": "location_title",
+      "label": "Store location title",
+      "default": "Our store location"
+    },
+    {
+      "type": "text",
+      "id": "links_title",
+      "label": "Other links title",
+      "default": "Other links"
+    },
+    {
+      "type": "header",
+      "content": "Store location"
+    },
+    {
+      "type": "richtext",
+      "id": "address",
+      "label": "Address",
+      "default": "<p>Missouri, USA</p>"
+    },
+    {
+      "type": "text",
+      "id": "directions_label",
+      "label": "Directions button label",
+      "default": "Get directions"
+    },
+    {
+      "type": "url",
+      "id": "directions_url",
+      "label": "Directions URL"
+    },
+    {
+      "type": "range",
+      "id": "btn_radius",
+      "label": "Button corner radius (high = pill)",
+      "min": 0,
+      "max": 100,
+      "step": 2,
+      "unit": "px",
+      "default": 100
+    },
+    {
+      "type": "range",
+      "id": "btn_text_size",
+      "label": "Button text size",
+      "min": 11,
+      "max": 20,
+      "step": 1,
+      "unit": "px",
+      "default": 15
+    },
+    {
+      "type": "header",
+      "content": "Bottom credit"
+    },
+    {
+      "type": "text",
+      "id": "copyright",
+      "label": "Copyright line",
+      "default": "© [year] Mamas Dozens Cookie Co."
+    },
+    {
+      "type": "text",
+      "id": "credit",
+      "label": "Designer / agency credit",
+      "default": "Created and managed by NexaLance"
+    },
+    {
+      "type": "range",
+      "id": "bottom_text_size",
+      "label": "Bottom credit text size",
+      "min": 11,
+      "max": 18,
+      "step": 1,
+      "unit": "px",
+      "default": 13
+    },
+    {
+      "type": "header",
+      "content": "Colors"
+    },
+    {
+      "type": "color",
+      "id": "outer_bg_color",
+      "label": "Outer page background (above curve)",
+      "default": "#f5f1ea"
+    },
+    {
+      "type": "color",
+      "id": "bg_color",
+      "label": "Footer background",
+      "default": "#0f0f0f"
+    },
+    {
+      "type": "color",
+      "id": "text_color",
+      "label": "Text color",
+      "default": "#ffffff"
+    },
+    {
+      "type": "color",
+      "id": "muted_color",
+      "label": "Muted text",
+      "default": "#a8a195"
+    },
+    {
+      "type": "color",
+      "id": "accent_color",
+      "label": "Brand accent (gold)",
+      "default": "#c9a961"
+    },
+    {
+      "type": "color",
+      "id": "link_color",
+      "label": "Link color",
+      "default": "#ffffff"
+    },
+    {
+      "type": "color",
+      "id": "link_hover_color",
+      "label": "Link hover color",
+      "default": "#c9a961"
+    },
+    {
+      "type": "color",
+      "id": "border_color",
+      "label": "Divider / social border",
+      "default": "#2e2e2e"
+    },
+    {
+      "type": "color",
+      "id": "btn_bg_color",
+      "label": "Directions button background",
+      "default": "#ffffff"
+    },
+    {
+      "type": "color",
+      "id": "btn_text_color",
+      "label": "Directions button text",
+      "default": "#0f0f0f"
+    },
+    {
+      "type": "color",
+      "id": "btn_bg_hover",
+      "label": "Directions button bg (hover)",
+      "default": "#c9a961"
+    },
+    {
+      "type": "color",
+      "id": "btn_text_hover",
+      "label": "Directions button text (hover)",
+      "default": "#0f0f0f"
+    },
+    {
+      "type": "header",
+      "content": "Typography"
+    },
+    {
+      "type": "range",
+      "id": "title_size",
+      "label": "Column title size",
+      "min": 14,
+      "max": 26,
+      "step": 1,
+      "unit": "px",
+      "default": 18
+    },
+    {
+      "type": "range",
+      "id": "text_size",
+      "label": "Body text size",
+      "min": 12,
+      "max": 20,
+      "step": 1,
+      "unit": "px",
+      "default": 15
+    },
+    {
+      "type": "header",
+      "content": "Shape & spacing"
+    },
+    {
+      "type": "range",
+      "id": "top_corner_radius",
+      "label": "Footer top corner radius (desktop)",
+      "min": 0,
+      "max": 120,
+      "step": 4,
+      "unit": "px",
+      "default": 56
+    },
+    {
+      "type": "range",
+      "id": "top_corner_radius_mobile",
+      "label": "Footer top corner radius (mobile)",
+      "min": 0,
+      "max": 80,
+      "step": 2,
+      "unit": "px",
+      "default": 28
+    },
+    {
+      "type": "range",
+      "id": "outer_top_padding",
+      "label": "Gap above footer",
+      "min": 0,
+      "max": 200,
+      "step": 4,
+      "unit": "px",
+      "default": 80
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "label": "Footer padding top (desktop)",
+      "min": 0,
+      "max": 200,
+      "step": 4,
+      "unit": "px",
+      "default": 72
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "label": "Footer padding bottom (desktop)",
+      "min": 0,
+      "max": 200,
+      "step": 4,
+      "unit": "px",
+      "default": 40
+    },
+    {
+      "type": "range",
+      "id": "padding_top_mobile",
+      "label": "Footer padding top (mobile)",
+      "min": 0,
+      "max": 120,
+      "step": 4,
+      "unit": "px",
+      "default": 56
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom_mobile",
+      "label": "Footer padding bottom (mobile)",
+      "min": 0,
+      "max": 120,
+      "step": 4,
+      "unit": "px",
+      "default": 32
+    }
+  ],
+  "blocks": [
+    {
+      "type": "hours_row",
+      "name": "Business hours line",
+      "settings": [
+        {
+          "type": "text",
+          "id": "text",
+          "label": "Line text",
+          "default": "Monday to Friday – 8:30am to 5pm"
+        }
+      ]
+    },
+    {
+      "type": "link",
+      "name": "Footer link",
+      "settings": [
+        { "type": "text", "id": "label", "label": "Label", "default": "About us" },
+        { "type": "url",  "id": "url",   "label": "URL" }
+      ]
+    },
+    {
+      "type": "social",
+      "name": "Social icon",
+      "settings": [
+        {
+          "type": "select",
+          "id": "network",
+          "label": "Network",
+          "options": [
+            { "value": "instagram", "label": "Instagram" },
+            { "value": "facebook",  "label": "Facebook" },
+            { "value": "tiktok",    "label": "TikTok" },
+            { "value": "pinterest", "label": "Pinterest" },
+            { "value": "youtube",   "label": "YouTube" }
+          ],
+          "default": "instagram"
+        },
+        { "type": "url", "id": "url", "label": "Profile URL" }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:names.footer",
+      "category": "t:categories.footer",
+      "blocks": {
+        "h1": { "type": "hours_row", "settings": { "text": "Monday to Friday – 8:30am to 5pm" } },
+        "h2": { "type": "hours_row", "settings": { "text": "Saturday – 8am to 2pm" } },
+        "h3": { "type": "hours_row", "settings": { "text": "Sunday & Public Holiday – CLOSED" } },
+        "l1": { "type": "link",      "settings": { "label": "About us",        "url": "/pages/about" } },
+        "l2": { "type": "link",      "settings": { "label": "Our cookies",     "url": "/collections/all" } },
+        "l3": { "type": "link",      "settings": { "label": "Our pricing",     "url": "/pages/pricing" } },
+        "l4": { "type": "link",      "settings": { "label": "Catering Options","url": "/pages/catering" } },
+        "l5": { "type": "link",      "settings": { "label": "Contact us",      "url": "/pages/contact" } }
+      },
+      "block_order": ["h1", "h2", "h3", "l1", "l2", "l3", "l4", "l5"]
+    }
+  ]
+}
+{% endschema %}

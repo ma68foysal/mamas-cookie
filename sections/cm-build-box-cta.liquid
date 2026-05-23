@@ -1,0 +1,336 @@
+{%- liquid
+  assign s = section.settings
+  assign section_id = 'cm-bbc-' | append: section.id
+-%}
+
+<style>
+  #{{ section_id }} {
+    --bbc-bg: {{ s.bg_color }};
+    --bbc-text: {{ s.text_color }};
+    --bbc-muted: {{ s.muted_color }};
+    --bbc-accent: {{ s.accent_color }};
+    --bbc-btn-bg: {{ s.btn_bg_color }};
+    --bbc-btn-text: {{ s.btn_text_color }};
+    --bbc-btn-bg-hover: {{ s.btn_bg_hover }};
+    --bbc-btn-text-hover: {{ s.btn_text_hover }};
+    --bbc-eyebrow-size: {{ s.eyebrow_size }}px;
+    --bbc-heading-size: {{ s.heading_size }}px;
+    --bbc-heading-size-mob: {{ s.heading_size_mobile }}px;
+    --bbc-body-size: {{ s.body_size }}px;
+    --bbc-pad-top: {{ s.padding_top }}px;
+    --bbc-pad-bottom: {{ s.padding_bottom }}px;
+    --bbc-pad-top-mob: {{ s.padding_top_mobile }}px;
+    --bbc-pad-bottom-mob: {{ s.padding_bottom_mobile }}px;
+    --bbc-img-h: {{ s.image_height }}px;
+    --bbc-img-h-mob: {{ s.image_height_mobile }}px;
+    --bbc-img-radius: {{ s.image_radius }}px;
+  }
+
+  #{{ section_id }} .bbc {
+    background-color: var(--bbc-bg);
+    color: var(--bbc-text);
+    padding-block: var(--bbc-pad-top-mob) var(--bbc-pad-bottom-mob);
+  }
+
+  @media (min-width: 750px) {
+    #{{ section_id }} .bbc {
+      padding-block: var(--bbc-pad-top) var(--bbc-pad-bottom);
+    }
+  }
+
+  #{{ section_id }} .bbc__container {
+    max-width: 1400px;
+    margin: 0 auto;
+    padding-inline: 20px;
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 32px;
+    align-items: center;
+  }
+
+  @media (min-width: 900px) {
+    #{{ section_id }} .bbc__container {
+      grid-template-columns: 1fr 1fr;
+      gap: 64px;
+      padding-inline: 48px;
+    }
+    #{{ section_id }} .bbc[data-image-position="left"]  .bbc__content { order: 2; }
+    #{{ section_id }} .bbc[data-image-position="left"]  .bbc__media   { order: 1; }
+    #{{ section_id }} .bbc[data-image-position="right"] .bbc__content { order: 1; }
+    #{{ section_id }} .bbc[data-image-position="right"] .bbc__media   { order: 2; }
+  }
+
+  #{{ section_id }} .bbc__media {
+    position: relative;
+    width: 100%;
+    height: var(--bbc-img-h-mob);
+    overflow: hidden;
+    border-radius: var(--bbc-img-radius);
+    background-color: #f0ece5;
+  }
+
+  @media (min-width: 750px) {
+    #{{ section_id }} .bbc__media {
+      height: var(--bbc-img-h);
+    }
+  }
+
+  #{{ section_id }} .bbc__media img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  #{{ section_id }} .bbc__content {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    max-width: 560px;
+  }
+
+  #{{ section_id }} .bbc__eyebrow {
+    color: var(--bbc-accent);
+    font-size: var(--bbc-eyebrow-size);
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    font-weight: 500;
+    margin: 0;
+  }
+
+  #{{ section_id }} .bbc__heading {
+    font-family: {{ s.heading_font.family | default: "'Playfair Display', serif" }}, {{ s.heading_font.fallback_families | default: "serif" }};
+    font-style: {{ s.heading_font.style }};
+    font-weight: {{ s.heading_font.weight | default: 400 }};
+    font-size: var(--bbc-heading-size-mob);
+    line-height: 1.1;
+    margin: 0;
+  }
+
+  @media (min-width: 750px) {
+    #{{ section_id }} .bbc__heading {
+      font-size: var(--bbc-heading-size);
+    }
+  }
+
+  #{{ section_id }} .bbc__body {
+    color: var(--bbc-muted);
+    font-size: var(--bbc-body-size);
+    line-height: 1.65;
+    margin: 0;
+  }
+  #{{ section_id }} .bbc__body p { margin: 0 0 0.6em 0; }
+  #{{ section_id }} .bbc__body p:last-child { margin-bottom: 0; }
+
+  #{{ section_id }} .bbc__quick {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-top: 4px;
+    border-block: 1px solid {{ s.divider_color }};
+    padding-block: 18px;
+  }
+
+  #{{ section_id }} .bbc__quick-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    color: var(--bbc-text);
+    font-size: 14px;
+  }
+
+  #{{ section_id }} .bbc__quick-label {
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    font-weight: 600;
+    font-size: 12px;
+  }
+
+  #{{ section_id }} .bbc__quick-link {
+    color: var(--bbc-text);
+    text-decoration: none;
+    font-size: 13px;
+    padding: 10px 18px;
+    border: 1px solid {{ s.divider_color }};
+    border-radius: 100px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    font-weight: 500;
+    transition: all 0.25s ease;
+  }
+
+  #{{ section_id }} .bbc__quick-link:hover {
+    background-color: var(--bbc-text);
+    color: var(--bbc-bg);
+    border-color: var(--bbc-text);
+  }
+
+  #{{ section_id }} .bbc__btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px 36px;
+    background-color: var(--bbc-btn-bg);
+    color: var(--bbc-btn-text);
+    border: 1px solid var(--bbc-btn-bg);
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    text-decoration: none;
+    cursor: pointer;
+    border-radius: {{ s.btn_radius }}px;
+    transition: all 0.25s ease;
+    width: fit-content;
+    margin-top: 6px;
+  }
+
+  #{{ section_id }} .bbc__btn:hover {
+    background-color: var(--bbc-btn-bg-hover);
+    color: var(--bbc-btn-text-hover);
+    border-color: var(--bbc-btn-bg-hover);
+  }
+</style>
+
+<section id="{{ section_id }}" class="bbc-section">
+  <div class="bbc" data-image-position="{{ s.image_position }}">
+    <div class="bbc__container">
+
+      <div class="bbc__media">
+        {%- if s.image != blank -%}
+          <img src="{{ s.image | image_url: width: 1200 }}"
+               srcset="{{ s.image | image_url: width: 600 }} 600w, {{ s.image | image_url: width: 900 }} 900w, {{ s.image | image_url: width: 1200 }} 1200w, {{ s.image | image_url: width: 1600 }} 1600w"
+               sizes="(min-width:900px) 50vw, 100vw"
+               alt="{{ s.image.alt | default: s.heading | escape }}"
+               loading="lazy"
+               width="{{ s.image.width }}"
+               height="{{ s.image.height }}">
+        {%- else -%}
+          {{ 'lifestyle-1' | placeholder_svg_tag: '' }}
+        {%- endif -%}
+      </div>
+
+      <div class="bbc__content">
+        {%- if s.eyebrow != blank -%}
+          <p class="bbc__eyebrow">{{ s.eyebrow }}</p>
+        {%- endif -%}
+        {%- if s.heading != blank -%}
+          <h2 class="bbc__heading">{{ s.heading }}</h2>
+        {%- endif -%}
+        {%- if s.body != blank -%}
+          <div class="bbc__body">{{ s.body }}</div>
+        {%- endif -%}
+
+        {%- if s.show_quick_links -%}
+          <div class="bbc__quick">
+            <div class="bbc__quick-row">
+              <span class="bbc__quick-label">{{ s.quick_1_label }}</span>
+              <a href="{{ s.btn_link | default: '/pages/build-a-box' }}" class="bbc__quick-link">{{ s.quick_1_cta }}</a>
+            </div>
+            <div class="bbc__quick-row">
+              <span class="bbc__quick-label">{{ s.quick_2_label }}</span>
+              <a href="{{ s.btn_link | default: '/pages/build-a-box' }}" class="bbc__quick-link">{{ s.quick_2_cta }}</a>
+            </div>
+          </div>
+        {%- endif -%}
+
+        {%- if s.btn_label != blank -%}
+          <a href="{{ s.btn_link | default: '/pages/build-a-box' }}" class="bbc__btn">{{ s.btn_label }}</a>
+        {%- endif -%}
+      </div>
+
+    </div>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Build Box CTA",
+  "tag": "section",
+  "class": "bbc-section-wrapper",
+  "settings": [
+    {
+      "type": "header",
+      "content": "Content"
+    },
+    { "type": "text",            "id": "eyebrow", "label": "Eyebrow", "default": "Personalized Luxury" },
+    { "type": "inline_richtext", "id": "heading", "label": "Heading", "default": "Build Your Signature Box" },
+    {
+      "type": "richtext",
+      "id": "body",
+      "label": "Body",
+      "default": "<p>Select your favorites from our curated seasonal menu. Whether it's a light-bite dozen for an intimate evening or two dozen for the grandeur of celebrations, every box is hand-packed with meticulous care.</p>"
+    },
+    {
+      "type": "header",
+      "content": "Primary CTA button"
+    },
+    { "type": "text", "id": "btn_label", "label": "Button label", "default": "Start Building" },
+    { "type": "url",  "id": "btn_link",  "label": "Button link",  "info": "Defaults to /pages/build-a-box if blank." },
+    { "type": "range", "id": "btn_radius", "label": "Button corner radius", "min": 0, "max": 100, "step": 2, "unit": "px", "default": 0 },
+    {
+      "type": "header",
+      "content": "Quick-pick rows (optional)"
+    },
+    { "type": "checkbox", "id": "show_quick_links", "label": "Show 'Choose 1 Dozen / 2 Dozen' quick-link rows", "default": true },
+    { "type": "text", "id": "quick_1_label", "label": "Row 1 label", "default": "Choose 1 Dozen" },
+    { "type": "text", "id": "quick_1_cta",   "label": "Row 1 CTA",   "default": "Start" },
+    { "type": "text", "id": "quick_2_label", "label": "Row 2 label", "default": "Choose 2 Dozens" },
+    { "type": "text", "id": "quick_2_cta",   "label": "Row 2 CTA",   "default": "Start" },
+    {
+      "type": "header",
+      "content": "Image"
+    },
+    { "type": "image_picker", "id": "image", "label": "Image" },
+    {
+      "type": "select",
+      "id": "image_position",
+      "label": "Image position (desktop)",
+      "options": [
+        { "value": "left",  "label": "Left" },
+        { "value": "right", "label": "Right" }
+      ],
+      "default": "left"
+    },
+    { "type": "range", "id": "image_height",        "label": "Image height (desktop)", "min": 280, "max": 720, "step": 10, "unit": "px", "default": 480 },
+    { "type": "range", "id": "image_height_mobile", "label": "Image height (mobile)",  "min": 220, "max": 520, "step": 10, "unit": "px", "default": 320 },
+    { "type": "range", "id": "image_radius",        "label": "Image corner radius",    "min": 0, "max": 40, "step": 1, "unit": "px", "default": 4 },
+    {
+      "type": "header",
+      "content": "Colors"
+    },
+    { "type": "color", "id": "bg_color",      "label": "Background",     "default": "#ffffff" },
+    { "type": "color", "id": "text_color",    "label": "Heading text",   "default": "#1a1a1a" },
+    { "type": "color", "id": "muted_color",   "label": "Body text",      "default": "#6b6b6b" },
+    { "type": "color", "id": "accent_color",  "label": "Eyebrow accent", "default": "#c9a961" },
+    { "type": "color", "id": "divider_color", "label": "Divider lines",  "default": "#e6e1d8" },
+    { "type": "color", "id": "btn_bg_color",   "label": "Button bg",          "default": "#1a1a1a" },
+    { "type": "color", "id": "btn_text_color", "label": "Button text",        "default": "#ffffff" },
+    { "type": "color", "id": "btn_bg_hover",   "label": "Button bg (hover)",  "default": "#c9a961" },
+    { "type": "color", "id": "btn_text_hover", "label": "Button text (hover)","default": "#ffffff" },
+    {
+      "type": "header",
+      "content": "Typography"
+    },
+    { "type": "font_picker", "id": "heading_font", "label": "Heading font", "default": "playfair_display_n4" },
+    { "type": "range", "id": "eyebrow_size",        "label": "Eyebrow size",          "min": 10, "max": 18, "step": 1, "unit": "px", "default": 12 },
+    { "type": "range", "id": "heading_size",        "label": "Heading size (desktop)","min": 24, "max": 72, "step": 2, "unit": "px", "default": 42 },
+    { "type": "range", "id": "heading_size_mobile", "label": "Heading size (mobile)", "min": 22, "max": 48, "step": 2, "unit": "px", "default": 30 },
+    { "type": "range", "id": "body_size",           "label": "Body text size",        "min": 12, "max": 20, "step": 1, "unit": "px", "default": 15 },
+    {
+      "type": "header",
+      "content": "Spacing"
+    },
+    { "type": "range", "id": "padding_top",           "label": "Padding top (desktop)",    "min": 0, "max": 240, "step": 4, "unit": "px", "default": 80 },
+    { "type": "range", "id": "padding_bottom",        "label": "Padding bottom (desktop)", "min": 0, "max": 240, "step": 4, "unit": "px", "default": 80 },
+    { "type": "range", "id": "padding_top_mobile",    "label": "Padding top (mobile)",     "min": 0, "max": 140, "step": 4, "unit": "px", "default": 56 },
+    { "type": "range", "id": "padding_bottom_mobile", "label": "Padding bottom (mobile)",  "min": 0, "max": 140, "step": 4, "unit": "px", "default": 56 }
+  ],
+  "presets": [
+    {
+      "name": "Build Box CTA"
+    }
+  ]
+}
+{% endschema %}

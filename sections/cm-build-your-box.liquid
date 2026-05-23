@@ -1,0 +1,1241 @@
+{%- liquid
+  assign s = section.settings
+  assign section_id = 'cm-byb-' | append: section.id
+  assign flavor_blocks = section.blocks | where: 'type', 'flavor'
+-%}
+
+<style>
+  #{{ section_id }} {
+    --byb-bg: {{ s.bg_color }};
+    --byb-text: {{ s.text_color }};
+    --byb-muted: {{ s.muted_color }};
+    --byb-accent: {{ s.accent_color }};
+    --byb-border: {{ s.border_color }};
+    --byb-stage-bg: {{ s.stage_bg_color }};
+    --byb-card-bg: {{ s.card_bg_color }};
+    --byb-card-border: {{ s.card_border_color }};
+    --byb-card-bg-active: {{ s.card_bg_active }};
+    --byb-card-border-active: {{ s.card_border_active }};
+    --byb-btn-bg: {{ s.btn_bg_color }};
+    --byb-btn-text: {{ s.btn_text_color }};
+    --byb-btn-bg-hover: {{ s.btn_bg_hover }};
+    --byb-btn-text-hover: {{ s.btn_text_hover }};
+    --byb-btn-bg-disabled: {{ s.btn_bg_disabled }};
+    --byb-btn-text-disabled: {{ s.btn_text_disabled }};
+    --byb-eyebrow-size: {{ s.eyebrow_size }}px;
+    --byb-heading-size: {{ s.heading_size }}px;
+    --byb-heading-size-mob: {{ s.heading_size_mobile }}px;
+    --byb-step-label-size: {{ s.step_label_size }}px;
+    --byb-card-title-size: {{ s.card_title_size }}px;
+    --byb-card-desc-size: {{ s.card_desc_size }}px;
+    --byb-pad-top: {{ s.padding_top }}px;
+    --byb-pad-bottom: {{ s.padding_bottom }}px;
+    --byb-pad-top-mob: {{ s.padding_top_mobile }}px;
+    --byb-pad-bottom-mob: {{ s.padding_bottom_mobile }}px;
+  }
+
+  #{{ section_id }} .byb {
+    background-color: var(--byb-bg);
+    color: var(--byb-text);
+    padding-block: var(--byb-pad-top-mob) var(--byb-pad-bottom-mob);
+  }
+
+  @media (min-width: 750px) {
+    #{{ section_id }} .byb {
+      padding-block: var(--byb-pad-top) var(--byb-pad-bottom);
+    }
+  }
+
+  #{{ section_id }} .byb__container {
+    max-width: 1500px;
+    margin: 0 auto;
+    padding-inline: 20px;
+  }
+
+  @media (min-width: 750px) {
+    #{{ section_id }} .byb__container {
+      padding-inline: 48px;
+    }
+  }
+
+  /* Top heading (mobile + desktop) */
+  #{{ section_id }} .byb__head {
+    text-align: center;
+    max-width: 720px;
+    margin: 0 auto 36px auto;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  #{{ section_id }} .byb__eyebrow {
+    color: var(--byb-accent);
+    font-size: var(--byb-eyebrow-size);
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    font-weight: 500;
+    margin: 0;
+  }
+
+  #{{ section_id }} .byb__heading {
+    font-family: {{ s.heading_font.family | default: "'Playfair Display', serif" }}, {{ s.heading_font.fallback_families | default: "serif" }};
+    font-style: {{ s.heading_font.style }};
+    font-weight: {{ s.heading_font.weight | default: 400 }};
+    font-size: var(--byb-heading-size-mob);
+    line-height: 1.05;
+    margin: 0;
+  }
+
+  @media (min-width: 750px) {
+    #{{ section_id }} .byb__heading {
+      font-size: var(--byb-heading-size);
+    }
+  }
+
+  #{{ section_id }} .byb__intro {
+    color: var(--byb-muted);
+    font-size: 15px;
+    line-height: 1.6;
+    margin: 0;
+  }
+
+  /* Two-column split: image stage left, controls right */
+  #{{ section_id }} .byb__layout {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 32px;
+  }
+
+  @media (min-width: 900px) {
+    #{{ section_id }} .byb__layout {
+      grid-template-columns: 1fr 1.05fr;
+      gap: 64px;
+      align-items: flex-start;
+    }
+  }
+
+  /* ===== Left: image stage ===== */
+  #{{ section_id }} .byb__stage {
+    position: relative;
+    background-color: var(--byb-stage-bg);
+    border-radius: {{ s.stage_radius }}px;
+    overflow: hidden;
+    aspect-ratio: 1 / 1;
+  }
+
+  @media (min-width: 900px) {
+    #{{ section_id }} .byb__stage {
+      position: sticky;
+      top: 24px;
+    }
+  }
+
+  #{{ section_id }} .byb__stage-frame {
+    position: absolute;
+    inset: 16px;
+    border: 1px solid {{ s.stage_frame_color }};
+    border-radius: {{ s.stage_radius }}px;
+    pointer-events: none;
+    z-index: 3;
+    display: {% if s.show_stage_frame %}block{% else %}none{% endif %};
+  }
+
+  #{{ section_id }} .byb__stage-img-wrap {
+    position: absolute;
+    inset: 0;
+  }
+
+  #{{ section_id }} .byb__stage-img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    opacity: 0;
+    transition: opacity 0.5s ease;
+  }
+
+  #{{ section_id }} .byb__stage-img.is-active {
+    opacity: 1;
+  }
+
+  #{{ section_id }} .byb__stage-label {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    z-index: 2;
+    padding: 24px 28px;
+    background: linear-gradient(to top, rgba(0,0,0,0.7), transparent);
+    color: #fff;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    pointer-events: none;
+  }
+
+  #{{ section_id }} .byb__stage-label-tag {
+    font-size: 11px;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    opacity: 0.8;
+  }
+
+  #{{ section_id }} .byb__stage-label-title {
+    font-family: {{ s.heading_font.family | default: "'Playfair Display', serif" }}, {{ s.heading_font.fallback_families | default: "serif" }};
+    font-style: {{ s.heading_font.style }};
+    font-size: 24px;
+    line-height: 1.2;
+    margin: 0;
+  }
+
+  #{{ section_id }} .byb__stage-label-price {
+    font-size: 14px;
+    opacity: 0.9;
+    margin-top: 2px;
+  }
+
+  /* ===== Right: controls ===== */
+  #{{ section_id }} .byb__controls {
+    display: flex;
+    flex-direction: column;
+    gap: 28px;
+  }
+
+  /* Step indicator */
+  #{{ section_id }} .byb__steps {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 4px;
+  }
+
+  #{{ section_id }} .byb__step-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 12px;
+    border-radius: 100px;
+    border: 1px solid var(--byb-border);
+    color: var(--byb-muted);
+    font-size: var(--byb-step-label-size);
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    font-weight: 600;
+  }
+
+  #{{ section_id }} .byb__step-pill.is-active {
+    border-color: var(--byb-text);
+    color: var(--byb-text);
+  }
+
+  #{{ section_id }} .byb__step-pill.is-done {
+    border-color: var(--byb-accent);
+    background-color: var(--byb-accent);
+    color: #fff;
+  }
+
+  #{{ section_id }} .byb__step-pill-dot {
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background-color: currentColor;
+    opacity: 0.2;
+  }
+
+  #{{ section_id }} .byb__step-pill.is-active .byb__step-pill-dot,
+  #{{ section_id }} .byb__step-pill.is-done .byb__step-pill-dot {
+    opacity: 1;
+  }
+
+  #{{ section_id }} .byb__step-divider {
+    flex: 1;
+    height: 1px;
+    background-color: var(--byb-border);
+  }
+
+  /* Step panels */
+  #{{ section_id }} .byb__panel {
+    display: none;
+  }
+
+  #{{ section_id }} .byb__panel.is-active {
+    display: block;
+  }
+
+  #{{ section_id }} .byb__panel-title {
+    margin: 0 0 18px 0;
+    font-family: {{ s.heading_font.family | default: "'Playfair Display', serif" }}, {{ s.heading_font.fallback_families | default: "serif" }};
+    font-style: {{ s.heading_font.style }};
+    font-size: 28px;
+    line-height: 1.15;
+  }
+
+  /* Box size cards */
+  #{{ section_id }} .byb__sizes {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 16px;
+  }
+
+  #{{ section_id }} .byb__size {
+    background-color: var(--byb-card-bg);
+    border: 1px solid var(--byb-card-border);
+    border-radius: {{ s.card_radius }}px;
+    padding: 28px 22px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.25s ease;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    align-items: center;
+  }
+
+  #{{ section_id }} .byb__size:hover {
+    border-color: var(--byb-text);
+  }
+
+  #{{ section_id }} .byb__size.is-selected {
+    background-color: var(--byb-card-bg-active);
+    border-color: var(--byb-card-border-active);
+  }
+
+  #{{ section_id }} .byb__size-name {
+    font-family: {{ s.heading_font.family | default: "'Playfair Display', serif" }}, {{ s.heading_font.fallback_families | default: "serif" }};
+    font-style: {{ s.heading_font.style }};
+    font-size: 26px;
+    line-height: 1.1;
+    margin: 0;
+  }
+
+  #{{ section_id }} .byb__size-capacity {
+    color: var(--byb-muted);
+    font-size: 12px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    margin: 0;
+  }
+
+  #{{ section_id }} .byb__size-price {
+    color: var(--byb-text);
+    font-size: 15px;
+    font-weight: 500;
+    margin-top: 8px;
+  }
+
+  /* Flavor list */
+  #{{ section_id }} .byb__flavors {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    max-height: 520px;
+    overflow-y: auto;
+    padding-right: 4px;
+    scrollbar-width: thin;
+  }
+
+  #{{ section_id }} .byb__flavor {
+    background-color: var(--byb-card-bg);
+    border: 1px solid var(--byb-card-border);
+    border-radius: {{ s.card_radius }}px;
+    padding: 14px 16px;
+    display: grid;
+    grid-template-columns: 64px 1fr auto;
+    gap: 14px;
+    align-items: center;
+    cursor: pointer;
+    transition: border-color 0.25s ease;
+  }
+
+  #{{ section_id }} .byb__flavor:hover,
+  #{{ section_id }} .byb__flavor.is-focused {
+    border-color: var(--byb-text);
+  }
+
+  #{{ section_id }} .byb__flavor.is-out {
+    opacity: 0.45;
+    cursor: not-allowed;
+    pointer-events: none;
+  }
+
+  #{{ section_id }} .byb__flavor-thumb {
+    width: 64px;
+    height: 64px;
+    border-radius: {{ s.thumb_radius }}px;
+    overflow: hidden;
+    background-color: var(--byb-stage-bg);
+    flex-shrink: 0;
+  }
+
+  #{{ section_id }} .byb__flavor-thumb img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  #{{ section_id }} .byb__flavor-info {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+  }
+
+  #{{ section_id }} .byb__flavor-title {
+    margin: 0;
+    font-family: {{ s.heading_font.family | default: "'Playfair Display', serif" }}, {{ s.heading_font.fallback_families | default: "serif" }};
+    font-style: {{ s.heading_font.style }};
+    font-size: var(--byb-card-title-size);
+    line-height: 1.2;
+    color: var(--byb-text);
+  }
+
+  #{{ section_id }} .byb__flavor-desc {
+    margin: 0;
+    color: var(--byb-muted);
+    font-size: var(--byb-card-desc-size);
+    line-height: 1.4;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+  }
+
+  #{{ section_id }} .byb__flavor-meta {
+    color: var(--byb-accent);
+    font-size: 11px;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    margin-top: 4px;
+  }
+
+  /* +/- counter */
+  #{{ section_id }} .byb__counter {
+    display: inline-flex;
+    align-items: center;
+    border: 1px solid var(--byb-border);
+    border-radius: 100px;
+    overflow: hidden;
+    background-color: #fff;
+  }
+
+  #{{ section_id }} .byb__counter-btn {
+    width: 32px;
+    height: 32px;
+    background: transparent;
+    border: none;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--byb-text);
+    font-size: 16px;
+    line-height: 1;
+    padding: 0;
+    transition: background-color 0.2s ease;
+  }
+
+  #{{ section_id }} .byb__counter-btn:hover {
+    background-color: var(--byb-stage-bg);
+  }
+
+  #{{ section_id }} .byb__counter-btn:disabled {
+    opacity: 0.3;
+    cursor: not-allowed;
+  }
+
+  #{{ section_id }} .byb__counter-value {
+    min-width: 28px;
+    text-align: center;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--byb-text);
+    line-height: 1;
+  }
+
+  #{{ section_id }} .byb__flavor-out-label {
+    color: var(--byb-muted);
+    font-size: 11px;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+  }
+
+  /* Progress bar */
+  #{{ section_id }} .byb__progress {
+    background-color: var(--byb-card-bg);
+    border: 1px solid var(--byb-border);
+    border-radius: {{ s.card_radius }}px;
+    padding: 16px 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  #{{ section_id }} .byb__progress-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 12px;
+    font-size: 13px;
+  }
+
+  #{{ section_id }} .byb__progress-count {
+    color: var(--byb-text);
+    font-weight: 600;
+  }
+
+  #{{ section_id }} .byb__progress-price {
+    color: var(--byb-text);
+    font-size: 16px;
+    font-weight: 600;
+  }
+
+  #{{ section_id }} .byb__progress-bar {
+    height: 6px;
+    background-color: var(--byb-border);
+    border-radius: 100px;
+    overflow: hidden;
+    position: relative;
+  }
+
+  #{{ section_id }} .byb__progress-fill {
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: 0;
+    width: 0%;
+    background-color: var(--byb-accent);
+    border-radius: 100px;
+    transition: width 0.35s ease;
+  }
+
+  #{{ section_id }} .byb__progress-bar.is-full .byb__progress-fill {
+    background-color: var(--byb-text);
+  }
+
+  /* Actions */
+  #{{ section_id }} .byb__actions {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+
+  #{{ section_id }} .byb__btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px 36px;
+    background-color: var(--byb-btn-bg);
+    color: var(--byb-btn-text);
+    border: 1px solid var(--byb-btn-bg);
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    text-decoration: none;
+    cursor: pointer;
+    border-radius: {{ s.btn_radius }}px;
+    transition: all 0.25s ease;
+    flex: 1;
+  }
+
+  #{{ section_id }} .byb__btn:hover:not(:disabled) {
+    background-color: var(--byb-btn-bg-hover);
+    color: var(--byb-btn-text-hover);
+    border-color: var(--byb-btn-bg-hover);
+  }
+
+  #{{ section_id }} .byb__btn:disabled {
+    background-color: var(--byb-btn-bg-disabled);
+    color: var(--byb-btn-text-disabled);
+    border-color: var(--byb-btn-bg-disabled);
+    cursor: not-allowed;
+  }
+
+  #{{ section_id }} .byb__btn--ghost {
+    background-color: transparent;
+    color: var(--byb-text);
+    border-color: var(--byb-border);
+    flex: 0 0 auto;
+    padding: 16px 24px;
+  }
+
+  #{{ section_id }} .byb__btn--ghost:hover {
+    background-color: transparent;
+    color: var(--byb-accent);
+    border-color: var(--byb-accent);
+  }
+
+  #{{ section_id }} .byb__error {
+    background-color: #fdecea;
+    color: #a4292b;
+    border: 1px solid #f3c8c8;
+    padding: 12px 14px;
+    border-radius: {{ s.card_radius }}px;
+    font-size: 13px;
+    display: none;
+  }
+
+  #{{ section_id }} .byb__error.is-visible { display: block; }
+</style>
+
+<section id="{{ section_id }}" class="byb-section">
+  <div class="byb">
+    <div class="byb__container">
+
+      {%- if s.eyebrow != blank or s.heading != blank or s.intro != blank -%}
+        <div class="byb__head">
+          {%- if s.eyebrow != blank -%}
+            <p class="byb__eyebrow">{{ s.eyebrow }}</p>
+          {%- endif -%}
+          {%- if s.heading != blank -%}
+            <h1 class="byb__heading">{{ s.heading }}</h1>
+          {%- endif -%}
+          {%- if s.intro != blank -%}
+            <div class="byb__intro">{{ s.intro }}</div>
+          {%- endif -%}
+        </div>
+      {%- endif -%}
+
+      <div class="byb__layout">
+
+        {%- comment -%} ===== LEFT: image stage ===== {%- endcomment -%}
+        <div class="byb__stage" data-byb-stage>
+          <div class="byb__stage-img-wrap" data-byb-stage-images>
+            {%- if s.default_stage_image != blank -%}
+              <img class="byb__stage-img is-active"
+                   data-byb-stage-default
+                   src="{{ s.default_stage_image | image_url: width: 1200 }}"
+                   alt=""
+                   loading="eager"
+                   width="{{ s.default_stage_image.width }}"
+                   height="{{ s.default_stage_image.height }}">
+            {%- endif -%}
+            {%- for block in flavor_blocks -%}
+              {%- assign fb = block.settings -%}
+              {%- if fb.image != blank -%}
+                <img class="byb__stage-img"
+                     data-byb-flavor-image="{{ block.id }}"
+                     src="{{ fb.image | image_url: width: 1200 }}"
+                     alt="{{ fb.image.alt | default: fb.title | escape }}"
+                     loading="lazy"
+                     width="{{ fb.image.width }}"
+                     height="{{ fb.image.height }}">
+              {%- elsif fb.product != blank and fb.product.featured_image != blank -%}
+                <img class="byb__stage-img"
+                     data-byb-flavor-image="{{ block.id }}"
+                     src="{{ fb.product.featured_image | image_url: width: 1200 }}"
+                     alt="{{ fb.product.featured_image.alt | default: fb.product.title | escape }}"
+                     loading="lazy"
+                     width="{{ fb.product.featured_image.width }}"
+                     height="{{ fb.product.featured_image.height }}">
+              {%- endif -%}
+            {%- endfor -%}
+          </div>
+
+          <div class="byb__stage-label" data-byb-stage-label hidden>
+            <span class="byb__stage-label-tag" data-byb-stage-tag>&nbsp;</span>
+            <h3 class="byb__stage-label-title" data-byb-stage-title>&nbsp;</h3>
+            <span class="byb__stage-label-price" data-byb-stage-price>&nbsp;</span>
+          </div>
+
+          <div class="byb__stage-frame">&nbsp;</div>
+        </div>
+
+        {%- comment -%} ===== RIGHT: controls ===== {%- endcomment -%}
+        <div class="byb__controls">
+
+          {%- comment -%} Step indicator {%- endcomment -%}
+          <div class="byb__steps">
+            <span class="byb__step-pill is-active" data-byb-step-pill="1">
+              <span class="byb__step-pill-dot">&nbsp;</span>
+              <span>{{ s.step_1_label | default: 'Box size' }}</span>
+            </span>
+            <span class="byb__step-divider">&nbsp;</span>
+            <span class="byb__step-pill" data-byb-step-pill="2">
+              <span class="byb__step-pill-dot">&nbsp;</span>
+              <span>{{ s.step_2_label | default: 'Flavors' }}</span>
+            </span>
+          </div>
+
+          {%- comment -%} Panel 1: box size {%- endcomment -%}
+          <div class="byb__panel is-active" data-byb-panel="1">
+            {%- if s.panel_1_title != blank -%}
+              <h2 class="byb__panel-title">{{ s.panel_1_title }}</h2>
+            {%- endif -%}
+            <div class="byb__sizes">
+              <button type="button" class="byb__size" data-byb-size="1" data-byb-capacity="{{ s.size_1_capacity }}">
+                <p class="byb__size-name">{{ s.size_1_name | default: '1 Dozen' }}</p>
+                <p class="byb__size-capacity">{{ s.size_1_capacity }} cookies</p>
+                {%- if s.size_1_price_hint != blank -%}
+                  <span class="byb__size-price">{{ s.size_1_price_hint }}</span>
+                {%- endif -%}
+              </button>
+              <button type="button" class="byb__size" data-byb-size="2" data-byb-capacity="{{ s.size_2_capacity }}">
+                <p class="byb__size-name">{{ s.size_2_name | default: '2 Dozen' }}</p>
+                <p class="byb__size-capacity">{{ s.size_2_capacity }} cookies</p>
+                {%- if s.size_2_price_hint != blank -%}
+                  <span class="byb__size-price">{{ s.size_2_price_hint }}</span>
+                {%- endif -%}
+              </button>
+            </div>
+          </div>
+
+          {%- comment -%} Panel 2: flavors {%- endcomment -%}
+          <div class="byb__panel" data-byb-panel="2">
+            {%- if s.panel_2_title != blank -%}
+              <h2 class="byb__panel-title">{{ s.panel_2_title }}</h2>
+            {%- endif -%}
+
+            <div class="byb__flavors" data-byb-flavors>
+              {%- for block in flavor_blocks -%}
+                {%- assign fb = block.settings -%}
+                {%- liquid
+                  assign f_title = fb.title
+                  if f_title == blank and fb.product != blank
+                    assign f_title = fb.product.title
+                  endif
+
+                  assign f_desc = fb.description
+                  if f_desc == blank and fb.product != blank
+                    assign f_desc = fb.product.description | strip_html | truncate: 90
+                  endif
+
+                  assign f_image = fb.image
+                  if f_image == blank and fb.product != blank
+                    assign f_image = fb.product.featured_image
+                  endif
+
+                  assign f_variant_id = ''
+                  assign f_price_cents = 0
+                  assign f_price_display = ''
+                  assign f_available = true
+                  if fb.product != blank
+                    assign f_variant = fb.product.selected_or_first_available_variant
+                    assign f_variant_id = f_variant.id
+                    assign f_price_cents = f_variant.price
+                    assign f_price_display = f_variant.price | money
+                    assign f_available = fb.product.available
+                  endif
+                -%}
+
+                <div class="byb__flavor{% unless f_available %} is-out{% endunless %}"
+                     data-byb-flavor="{{ block.id }}"
+                     data-byb-flavor-title="{{ f_title | escape }}"
+                     data-byb-flavor-tag="{{ fb.tag | escape }}"
+                     data-byb-flavor-variant="{{ f_variant_id }}"
+                     data-byb-flavor-price="{{ f_price_cents }}"
+                     data-byb-flavor-price-display="{{ f_price_display | escape }}"
+                     {{ block.shopify_attributes }}>
+                  <div class="byb__flavor-thumb">
+                    {%- if f_image != blank -%}
+                      <img src="{{ f_image | image_url: width: 200 }}"
+                           alt="{{ f_image.alt | default: f_title | escape }}"
+                           loading="lazy"
+                           width="64"
+                           height="64">
+                    {%- else -%}
+                      {{ 'product-1' | placeholder_svg_tag: '' }}
+                    {%- endif -%}
+                  </div>
+                  <div class="byb__flavor-info">
+                    <h3 class="byb__flavor-title">{{ f_title }}</h3>
+                    {%- if f_desc != blank -%}
+                      <p class="byb__flavor-desc">{{ f_desc }}</p>
+                    {%- endif -%}
+                    {%- if fb.tag != blank -%}
+                      <span class="byb__flavor-meta">{{ fb.tag }}{% if f_price_display != blank %} · {{ f_price_display }} ea{% endif %}</span>
+                    {%- elsif f_price_display != blank -%}
+                      <span class="byb__flavor-meta">{{ f_price_display }} ea</span>
+                    {%- endif -%}
+                  </div>
+                  {%- if f_available -%}
+                    <div class="byb__counter" data-byb-counter>
+                      <button type="button" class="byb__counter-btn" data-byb-dec aria-label="Remove one">−</button>
+                      <span class="byb__counter-value" data-byb-count>0</span>
+                      <button type="button" class="byb__counter-btn" data-byb-inc aria-label="Add one">+</button>
+                    </div>
+                  {%- else -%}
+                    <span class="byb__flavor-out-label">{{ s.sold_out_label | default: 'Sold out' }}</span>
+                  {%- endif -%}
+                </div>
+              {%- endfor -%}
+            </div>
+
+            {%- comment -%} Progress {%- endcomment -%}
+            <div class="byb__progress" style="margin-top: 18px;">
+              <div class="byb__progress-row">
+                <span><span class="byb__progress-count" data-byb-count-display>0</span> <span data-byb-count-suffix>of 12 selected</span></span>
+                <span class="byb__progress-price" data-byb-price-display>$0.00</span>
+              </div>
+              <div class="byb__progress-bar" data-byb-progress-bar>
+                <span class="byb__progress-fill" data-byb-progress-fill>&nbsp;</span>
+              </div>
+            </div>
+
+            <div class="byb__error" data-byb-error>&nbsp;</div>
+
+            <div class="byb__actions" style="margin-top: 16px;">
+              <button type="button" class="byb__btn byb__btn--ghost" data-byb-back>{{ s.back_label | default: 'Change Size' }}</button>
+              <button type="button" class="byb__btn" data-byb-submit disabled>{{ s.cta_label | default: 'Add Box to Cart' }}</button>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  (function () {
+    var root = document.getElementById('{{ section_id }}');
+    if (!root) return;
+
+    var state = {
+      step: 1,
+      capacity: 0,
+      sizeLabel: '',
+      counts: {},
+      flavors: {}
+    };
+
+    // Collect flavors metadata
+    root.querySelectorAll('[data-byb-flavor]').forEach(function (el) {
+      var id = el.getAttribute('data-byb-flavor');
+      state.flavors[id] = {
+        id: id,
+        el: el,
+        title: el.getAttribute('data-byb-flavor-title'),
+        tag: el.getAttribute('data-byb-flavor-tag'),
+        variantId: el.getAttribute('data-byb-flavor-variant'),
+        priceCents: parseInt(el.getAttribute('data-byb-flavor-price') || '0', 10),
+        priceDisplay: el.getAttribute('data-byb-flavor-price-display'),
+        available: !el.classList.contains('is-out')
+      };
+      state.counts[id] = 0;
+    });
+
+    var stageImages = root.querySelectorAll('[data-byb-flavor-image]');
+    var stageDefault = root.querySelector('[data-byb-stage-default]');
+    var stageLabel = root.querySelector('[data-byb-stage-label]');
+    var stageTag = root.querySelector('[data-byb-stage-tag]');
+    var stageTitle = root.querySelector('[data-byb-stage-title]');
+    var stagePrice = root.querySelector('[data-byb-stage-price]');
+
+    var sizeBtns = root.querySelectorAll('[data-byb-size]');
+    var stepPills = root.querySelectorAll('[data-byb-step-pill]');
+    var panels = root.querySelectorAll('[data-byb-panel]');
+    var backBtn = root.querySelector('[data-byb-back]');
+    var submitBtn = root.querySelector('[data-byb-submit]');
+    var countDisp = root.querySelector('[data-byb-count-display]');
+    var countSuffix = root.querySelector('[data-byb-count-suffix]');
+    var priceDisp = root.querySelector('[data-byb-price-display]');
+    var progressFill = root.querySelector('[data-byb-progress-fill]');
+    var progressBar = root.querySelector('[data-byb-progress-bar]');
+    var errorBox = root.querySelector('[data-byb-error]');
+
+    function formatMoney(cents) {
+      return '$' + (cents / 100).toFixed(2);
+    }
+
+    function showStageFor(blockId) {
+      stageImages.forEach(function (img) {
+        img.classList.toggle('is-active', img.getAttribute('data-byb-flavor-image') === blockId);
+      });
+      if (stageDefault) stageDefault.classList.remove('is-active');
+
+      var f = state.flavors[blockId];
+      if (f && stageLabel) {
+        stageLabel.hidden = false;
+        if (stageTag) stageTag.textContent = f.tag || ' ';
+        if (stageTitle) stageTitle.textContent = f.title;
+        if (stagePrice) stagePrice.textContent = f.priceDisplay ? f.priceDisplay + ' ea' : ' ';
+      }
+      // Mark focused row
+      root.querySelectorAll('[data-byb-flavor]').forEach(function (el) {
+        el.classList.toggle('is-focused', el.getAttribute('data-byb-flavor') === blockId);
+      });
+    }
+
+    function showStageDefault() {
+      stageImages.forEach(function (img) { img.classList.remove('is-active'); });
+      if (stageDefault) stageDefault.classList.add('is-active');
+      if (stageLabel) stageLabel.hidden = true;
+      root.querySelectorAll('[data-byb-flavor]').forEach(function (el) {
+        el.classList.remove('is-focused');
+      });
+    }
+
+    function totalCount() {
+      var n = 0;
+      Object.keys(state.counts).forEach(function (k) { n += state.counts[k]; });
+      return n;
+    }
+
+    function totalPriceCents() {
+      var p = 0;
+      Object.keys(state.counts).forEach(function (k) {
+        p += state.counts[k] * (state.flavors[k] ? state.flavors[k].priceCents : 0);
+      });
+      return p;
+    }
+
+    function updateProgress() {
+      var n = totalCount();
+      var cap = state.capacity;
+      if (countDisp) countDisp.textContent = n;
+      if (countSuffix) countSuffix.textContent = 'of ' + cap + ' selected';
+      if (priceDisp) priceDisp.textContent = formatMoney(totalPriceCents());
+      var pct = cap > 0 ? Math.min(100, (n / cap) * 100) : 0;
+      if (progressFill) progressFill.style.width = pct + '%';
+      if (progressBar) progressBar.classList.toggle('is-full', n === cap && cap > 0);
+      if (submitBtn) submitBtn.disabled = !(n === cap && cap > 0);
+    }
+
+    function setCount(id, value) {
+      var cap = state.capacity;
+      var current = state.counts[id] || 0;
+      var others = totalCount() - current;
+      var max = cap - others;
+      if (value < 0) value = 0;
+      if (value > max) value = max;
+      state.counts[id] = value;
+      var row = state.flavors[id].el;
+      var disp = row.querySelector('[data-byb-count]');
+      if (disp) disp.textContent = value;
+      var inc = row.querySelector('[data-byb-inc]');
+      if (inc) inc.disabled = (totalCount() >= cap);
+      // refresh all + buttons for cap state
+      root.querySelectorAll('[data-byb-inc]').forEach(function (b) {
+        var pid = b.closest('[data-byb-flavor]').getAttribute('data-byb-flavor');
+        b.disabled = totalCount() >= cap && state.counts[pid] !== max;
+      });
+      updateProgress();
+    }
+
+    function selectSize(sizeBtn) {
+      sizeBtns.forEach(function (b) { b.classList.remove('is-selected'); });
+      sizeBtn.classList.add('is-selected');
+      state.capacity = parseInt(sizeBtn.getAttribute('data-byb-capacity') || '0', 10);
+      state.sizeLabel = sizeBtn.querySelector('.byb__size-name').textContent.trim();
+      // Reset all counts when size changes
+      Object.keys(state.counts).forEach(function (k) {
+        state.counts[k] = 0;
+        var row = state.flavors[k].el;
+        var disp = row.querySelector('[data-byb-count]');
+        if (disp) disp.textContent = 0;
+      });
+      goToStep(2);
+      updateProgress();
+    }
+
+    function goToStep(step) {
+      state.step = step;
+      panels.forEach(function (p) {
+        p.classList.toggle('is-active', p.getAttribute('data-byb-panel') === String(step));
+      });
+      stepPills.forEach(function (p) {
+        var num = parseInt(p.getAttribute('data-byb-step-pill'), 10);
+        p.classList.toggle('is-active', num === step);
+        p.classList.toggle('is-done', num < step);
+      });
+    }
+
+    function showError(msg) {
+      if (!errorBox) return;
+      errorBox.textContent = msg;
+      errorBox.classList.add('is-visible');
+      setTimeout(function () { errorBox.classList.remove('is-visible'); }, 5000);
+    }
+
+    function submit() {
+      var n = totalCount();
+      if (n !== state.capacity) {
+        showError('Please fill your box exactly to ' + state.capacity + ' cookies.');
+        return;
+      }
+      var boxId = 'box_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+      var items = [];
+      Object.keys(state.counts).forEach(function (k) {
+        var c = state.counts[k];
+        if (c > 0 && state.flavors[k].variantId) {
+          items.push({
+            id: parseInt(state.flavors[k].variantId, 10),
+            quantity: c,
+            properties: {
+              '_box_id': boxId,
+              'Box Size': state.sizeLabel
+            }
+          });
+        }
+      });
+      if (items.length === 0) {
+        showError('Please select at least one flavor.');
+        return;
+      }
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'Adding…';
+
+      fetch('/cart/add.js', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+        body: JSON.stringify({ items: items })
+      }).then(function (r) {
+        if (!r.ok) throw new Error('Could not add box to cart.');
+        return r.json();
+      }).then(function () {
+        window.location.href = '{{ s.redirect_url | default: "/cart" }}';
+      }).catch(function (err) {
+        showError(err.message || 'Something went wrong. Please try again.');
+        submitBtn.disabled = false;
+        submitBtn.textContent = '{{ s.cta_label | default: "Add Box to Cart" | escape }}';
+      });
+    }
+
+    // Wire events
+    sizeBtns.forEach(function (b) {
+      b.addEventListener('click', function () { selectSize(b); });
+    });
+
+    if (backBtn) {
+      backBtn.addEventListener('click', function () { goToStep(1); });
+    }
+
+    if (submitBtn) {
+      submitBtn.addEventListener('click', submit);
+    }
+
+    root.querySelectorAll('[data-byb-flavor]').forEach(function (el) {
+      var id = el.getAttribute('data-byb-flavor');
+      // Image swap on hover/focus/click
+      ['mouseenter', 'focusin'].forEach(function (evt) {
+        el.addEventListener(evt, function () { showStageFor(id); });
+      });
+
+      var inc = el.querySelector('[data-byb-inc]');
+      var dec = el.querySelector('[data-byb-dec]');
+      if (inc) inc.addEventListener('click', function (e) {
+        e.stopPropagation();
+        showStageFor(id);
+        setCount(id, (state.counts[id] || 0) + 1);
+      });
+      if (dec) dec.addEventListener('click', function (e) {
+        e.stopPropagation();
+        showStageFor(id);
+        setCount(id, (state.counts[id] || 0) - 1);
+      });
+
+      // Make the whole row clickable to increment too
+      el.addEventListener('click', function (e) {
+        if (e.target.closest('[data-byb-counter]')) return;
+        showStageFor(id);
+      });
+    });
+
+    // Initialize stage to default
+    showStageDefault();
+    updateProgress();
+  })();
+</script>
+
+{% schema %}
+{
+  "name": "Build Your Box",
+  "tag": "section",
+  "class": "byb-section-wrapper",
+  "max_blocks": 20,
+  "settings": [
+    {
+      "type": "header",
+      "content": "Header content"
+    },
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "label": "Eyebrow",
+      "default": "Personalized Luxury"
+    },
+    {
+      "type": "inline_richtext",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Build Your Signature Box"
+    },
+    {
+      "type": "richtext",
+      "id": "intro",
+      "label": "Intro",
+      "default": "<p>Pick your size, then curate your dozen — one cookie at a time. Your selection updates the canvas to the left.</p>"
+    },
+    {
+      "type": "header",
+      "content": "Step labels"
+    },
+    { "type": "text", "id": "step_1_label",  "label": "Step 1 pill label", "default": "Box size" },
+    { "type": "text", "id": "step_2_label",  "label": "Step 2 pill label", "default": "Flavors" },
+    { "type": "text", "id": "panel_1_title", "label": "Step 1 heading",    "default": "Choose your box size" },
+    { "type": "text", "id": "panel_2_title", "label": "Step 2 heading",    "default": "Pick your cookies" },
+    {
+      "type": "header",
+      "content": "Box sizes"
+    },
+    { "type": "text",  "id": "size_1_name",       "label": "Size 1 name",       "default": "1 Dozen" },
+    { "type": "range", "id": "size_1_capacity",   "label": "Size 1 capacity",   "min": 4, "max": 48, "step": 1, "default": 12 },
+    { "type": "text",  "id": "size_1_price_hint", "label": "Size 1 price hint (display only)", "info": "Optional — e.g. 'from $60'. Actual price is summed from flavor per-piece prices." },
+    { "type": "text",  "id": "size_2_name",       "label": "Size 2 name",       "default": "2 Dozen" },
+    { "type": "range", "id": "size_2_capacity",   "label": "Size 2 capacity",   "min": 4, "max": 48, "step": 1, "default": 24 },
+    { "type": "text",  "id": "size_2_price_hint", "label": "Size 2 price hint (display only)" },
+    {
+      "type": "header",
+      "content": "Buttons & messages"
+    },
+    { "type": "text", "id": "back_label",   "label": "Back button label",     "default": "Change Size" },
+    { "type": "text", "id": "cta_label",    "label": "Add to cart label",     "default": "Add Box to Cart" },
+    { "type": "text", "id": "sold_out_label", "label": "Sold out label",      "default": "Sold out" },
+    { "type": "url",  "id": "redirect_url", "label": "Redirect after add (defaults to /cart)" },
+    {
+      "type": "header",
+      "content": "Default stage image"
+    },
+    {
+      "type": "image_picker",
+      "id": "default_stage_image",
+      "label": "Default image on left stage",
+      "info": "Shown before the user hovers/focuses a flavor."
+    },
+    {
+      "type": "header",
+      "content": "Stage styling"
+    },
+    {
+      "type": "range",
+      "id": "stage_radius",
+      "label": "Stage corner radius",
+      "min": 0,
+      "max": 40,
+      "step": 1,
+      "unit": "px",
+      "default": 4
+    },
+    {
+      "type": "checkbox",
+      "id": "show_stage_frame",
+      "label": "Show decorative inset frame",
+      "default": true
+    },
+    {
+      "type": "color",
+      "id": "stage_frame_color",
+      "label": "Stage frame color",
+      "default": "#c9a961"
+    },
+    {
+      "type": "color",
+      "id": "stage_bg_color",
+      "label": "Stage background (fallback)",
+      "default": "#f0ece5"
+    },
+    {
+      "type": "header",
+      "content": "Colors — Section"
+    },
+    { "type": "color", "id": "bg_color",     "label": "Section background", "default": "#ffffff" },
+    { "type": "color", "id": "text_color",   "label": "Heading text",       "default": "#1a1a1a" },
+    { "type": "color", "id": "muted_color",  "label": "Muted text",         "default": "#6b6b6b" },
+    { "type": "color", "id": "accent_color", "label": "Accent (gold)",      "default": "#c9a961" },
+    { "type": "color", "id": "border_color", "label": "Borders / dividers", "default": "#e6e1d8" },
+    {
+      "type": "header",
+      "content": "Colors — Cards"
+    },
+    { "type": "color", "id": "card_bg_color",      "label": "Card background",            "default": "#ffffff" },
+    { "type": "color", "id": "card_border_color",  "label": "Card border",                "default": "#e6e1d8" },
+    { "type": "color", "id": "card_bg_active",     "label": "Card background (selected)", "default": "#f8f4eb" },
+    { "type": "color", "id": "card_border_active", "label": "Card border (selected)",     "default": "#1a1a1a" },
+    {
+      "type": "header",
+      "content": "Colors — Buttons"
+    },
+    { "type": "color", "id": "btn_bg_color",     "label": "Primary button bg",            "default": "#1a1a1a" },
+    { "type": "color", "id": "btn_text_color",   "label": "Primary button text",          "default": "#ffffff" },
+    { "type": "color", "id": "btn_bg_hover",     "label": "Primary button bg (hover)",    "default": "#c9a961" },
+    { "type": "color", "id": "btn_text_hover",   "label": "Primary button text (hover)",  "default": "#ffffff" },
+    { "type": "color", "id": "btn_bg_disabled",  "label": "Primary button bg (disabled)", "default": "#d8d4cc" },
+    { "type": "color", "id": "btn_text_disabled","label": "Primary button text (disabled)","default": "#8a8580" },
+    {
+      "type": "header",
+      "content": "Typography"
+    },
+    { "type": "font_picker", "id": "heading_font", "label": "Heading font", "default": "playfair_display_i4" },
+    { "type": "range", "id": "eyebrow_size",       "label": "Eyebrow size",         "min": 10, "max": 18, "step": 1, "unit": "px", "default": 12 },
+    { "type": "range", "id": "heading_size",       "label": "Heading size (desktop)","min": 28, "max": 72, "step": 2, "unit": "px", "default": 44 },
+    { "type": "range", "id": "heading_size_mobile","label": "Heading size (mobile)", "min": 24, "max": 56, "step": 2, "unit": "px", "default": 30 },
+    { "type": "range", "id": "step_label_size",    "label": "Step pill text size",  "min": 9, "max": 16, "step": 1, "unit": "px", "default": 10 },
+    { "type": "range", "id": "card_title_size",    "label": "Flavor title size",    "min": 14, "max": 28, "step": 1, "unit": "px", "default": 18 },
+    { "type": "range", "id": "card_desc_size",     "label": "Flavor description size","min": 11, "max": 18, "step": 1, "unit": "px", "default": 13 },
+    {
+      "type": "header",
+      "content": "Shape"
+    },
+    { "type": "range", "id": "card_radius",  "label": "Card corner radius",   "min": 0, "max": 24, "step": 1, "unit": "px", "default": 8 },
+    { "type": "range", "id": "thumb_radius", "label": "Flavor thumbnail radius","min": 0, "max": 24, "step": 1, "unit": "px", "default": 6 },
+    { "type": "range", "id": "btn_radius",   "label": "Button corner radius", "min": 0, "max": 100, "step": 2, "unit": "px", "default": 0 },
+    {
+      "type": "header",
+      "content": "Spacing"
+    },
+    { "type": "range", "id": "padding_top",           "label": "Padding top (desktop)",    "min": 0, "max": 200, "step": 4, "unit": "px", "default": 80 },
+    { "type": "range", "id": "padding_bottom",        "label": "Padding bottom (desktop)", "min": 0, "max": 200, "step": 4, "unit": "px", "default": 80 },
+    { "type": "range", "id": "padding_top_mobile",    "label": "Padding top (mobile)",     "min": 0, "max": 120, "step": 4, "unit": "px", "default": 48 },
+    { "type": "range", "id": "padding_bottom_mobile", "label": "Padding bottom (mobile)",  "min": 0, "max": 120, "step": 4, "unit": "px", "default": 48 }
+  ],
+  "blocks": [
+    {
+      "type": "flavor",
+      "name": "Flavor",
+      "settings": [
+        {
+          "type": "product",
+          "id": "product",
+          "label": "Linked Shopify product",
+          "info": "Source of truth for inventory, variant ID, and price. Each flavor must link to a product."
+        },
+        {
+          "type": "text",
+          "id": "title",
+          "label": "Display name (overrides product title)"
+        },
+        {
+          "type": "textarea",
+          "id": "description",
+          "label": "Description (overrides product description)"
+        },
+        {
+          "type": "image_picker",
+          "id": "image",
+          "label": "Image (overrides product image)"
+        },
+        {
+          "type": "text",
+          "id": "tag",
+          "label": "Tag",
+          "info": "Small accent label, e.g. 'Classic Signature' or 'New'"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Build Your Box",
+      "blocks": [
+        { "type": "flavor", "settings": { "title": "Chocolate Chip",  "tag": "Classic Signature" } },
+        { "type": "flavor", "settings": { "title": "Cookies N Cream", "tag": "Indulgent" } },
+        { "type": "flavor", "settings": { "title": "Lotus Biscoff",   "tag": "Seasonal Favorite" } },
+        { "type": "flavor", "settings": { "title": "Snickerdoodle",   "tag": "Heritage Blend" } },
+        { "type": "flavor", "settings": { "title": "Birthday Cake",   "tag": "Celebration" } }
+      ]
+    }
+  ]
+}
+{% endschema %}

@@ -1,0 +1,603 @@
+{%- liquid
+  assign s = section.settings
+  assign section_id = 'cm-cat-' | append: section.id
+-%}
+
+<style>
+  #{{ section_id }} {
+    --cm-cat-bg: {{ s.bg_color }};
+    --cm-cat-text: {{ s.text_color }};
+    --cm-cat-muted: {{ s.muted_color }};
+    --cm-cat-accent: {{ s.accent_color }};
+    --cm-cat-card-bg: {{ s.card_bg_color }};
+    --cm-cat-card-border: {{ s.card_border_color }};
+    --cm-cat-card-text: {{ s.card_text_color }};
+    --cm-cat-card-muted: {{ s.card_muted_color }};
+    --cm-cat-icon-bg: {{ s.icon_bg_color }};
+    --cm-cat-icon-color: {{ s.icon_color }};
+    --cm-cat-btn-bg: {{ s.btn_bg_color }};
+    --cm-cat-btn-text: {{ s.btn_text_color }};
+    --cm-cat-btn-bg-hover: {{ s.btn_bg_hover }};
+    --cm-cat-btn-text-hover: {{ s.btn_text_hover }};
+    --cm-cat-eyebrow-size: {{ s.eyebrow_size }}px;
+    --cm-cat-heading-size: {{ s.heading_size }}px;
+    --cm-cat-heading-size-mob: {{ s.heading_size_mobile }}px;
+    --cm-cat-intro-size: {{ s.intro_size }}px;
+    --cm-cat-card-title-size: {{ s.card_title_size }}px;
+    --cm-cat-card-desc-size: {{ s.card_desc_size }}px;
+    --cm-cat-card-radius: {{ s.card_radius }}px;
+    --cm-cat-pad-top: {{ s.padding_top }}px;
+    --cm-cat-pad-bottom: {{ s.padding_bottom }}px;
+    --cm-cat-pad-top-mob: {{ s.padding_top_mobile }}px;
+    --cm-cat-pad-bottom-mob: {{ s.padding_bottom_mobile }}px;
+  }
+
+  #{{ section_id }} .cm-cat {
+    background-color: var(--cm-cat-bg);
+    color: var(--cm-cat-text);
+    padding-block: var(--cm-cat-pad-top-mob) var(--cm-cat-pad-bottom-mob);
+  }
+
+  @media (min-width: 750px) {
+    #{{ section_id }} .cm-cat {
+      padding-block: var(--cm-cat-pad-top) var(--cm-cat-pad-bottom);
+    }
+  }
+
+  #{{ section_id }} .cm-cat__container {
+    max-width: 1280px;
+    margin: 0 auto;
+    padding-inline: 20px;
+  }
+
+  @media (min-width: 750px) {
+    #{{ section_id }} .cm-cat__container {
+      padding-inline: 48px;
+    }
+  }
+
+  #{{ section_id }} .cm-cat__head {
+    text-align: center;
+    max-width: 720px;
+    margin: 0 auto 48px auto;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  #{{ section_id }} .cm-cat__eyebrow {
+    color: var(--cm-cat-accent);
+    font-size: var(--cm-cat-eyebrow-size);
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    font-weight: 500;
+    margin: 0;
+  }
+
+  #{{ section_id }} .cm-cat__heading {
+    font-family: {{ s.heading_font.family | default: "'Playfair Display', serif" }}, {{ s.heading_font.fallback_families | default: "serif" }};
+    font-style: {{ s.heading_font.style }};
+    font-weight: {{ s.heading_font.weight | default: 400 }};
+    font-size: var(--cm-cat-heading-size-mob);
+    line-height: 1.1;
+    margin: 0;
+    color: var(--cm-cat-text);
+  }
+
+  @media (min-width: 750px) {
+    #{{ section_id }} .cm-cat__heading {
+      font-size: var(--cm-cat-heading-size);
+    }
+  }
+
+  #{{ section_id }} .cm-cat__intro {
+    color: var(--cm-cat-muted);
+    font-size: var(--cm-cat-intro-size);
+    line-height: 1.65;
+    margin: 0;
+  }
+
+  #{{ section_id }} .cm-cat__grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 16px;
+    margin-bottom: 40px;
+  }
+
+  @media (min-width: 750px) {
+    #{{ section_id }} .cm-cat__grid {
+      grid-template-columns: repeat({{ s.columns }}, 1fr);
+      gap: 20px;
+    }
+  }
+
+  #{{ section_id }} .cm-cat__card {
+    background-color: var(--cm-cat-card-bg);
+    border: 1px solid var(--cm-cat-card-border);
+    border-radius: var(--cm-cat-card-radius);
+    padding: 28px 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    transition: border-color 0.25s ease, transform 0.25s ease;
+  }
+
+  #{{ section_id }} .cm-cat__card:hover {
+    border-color: var(--cm-cat-accent);
+    transform: translateY(-2px);
+  }
+
+  #{{ section_id }} .cm-cat__icon {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background-color: var(--cm-cat-icon-bg);
+    color: var(--cm-cat-icon-color);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  #{{ section_id }} .cm-cat__icon img {
+    width: 24px;
+    height: 24px;
+    object-fit: contain;
+  }
+
+  #{{ section_id }} .cm-cat__card-title {
+    margin: 0;
+    color: var(--cm-cat-card-text);
+    font-size: var(--cm-cat-card-title-size);
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    font-weight: 600;
+  }
+
+  #{{ section_id }} .cm-cat__card-desc {
+    margin: 0;
+    color: var(--cm-cat-card-muted);
+    font-size: var(--cm-cat-card-desc-size);
+    line-height: 1.6;
+  }
+
+  #{{ section_id }} .cm-cat__cta-wrap {
+    text-align: center;
+  }
+
+  #{{ section_id }} .cm-cat__btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px 48px;
+    background-color: var(--cm-cat-btn-bg);
+    color: var(--cm-cat-btn-text);
+    border: 1px solid var(--cm-cat-btn-bg);
+    font-size: 13px;
+    font-weight: 500;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    text-decoration: none;
+    cursor: pointer;
+    border-radius: {{ s.btn_radius }}px;
+    transition: all 0.25s ease;
+  }
+
+  #{{ section_id }} .cm-cat__btn:hover {
+    background-color: var(--cm-cat-btn-bg-hover);
+    color: var(--cm-cat-btn-text-hover);
+    border-color: var(--cm-cat-btn-bg-hover);
+  }
+</style>
+
+<section id="{{ section_id }}" class="cm-cat-section">
+  <div class="cm-cat">
+    <div class="cm-cat__container">
+      <div class="cm-cat__head">
+        {%- if s.eyebrow != blank -%}
+          <p class="cm-cat__eyebrow">{{ s.eyebrow }}</p>
+        {%- endif -%}
+        {%- if s.heading != blank -%}
+          <h2 class="cm-cat__heading">{{ s.heading }}</h2>
+        {%- endif -%}
+        {%- if s.intro != blank -%}
+          <div class="cm-cat__intro">{{ s.intro }}</div>
+        {%- endif -%}
+      </div>
+
+      {%- if section.blocks.size > 0 -%}
+        <div class="cm-cat__grid">
+          {%- for block in section.blocks -%}
+            {%- assign b = block.settings -%}
+            <div class="cm-cat__card" {{ block.shopify_attributes }}>
+              {%- if b.icon != blank -%}
+                <div class="cm-cat__icon">
+                  <img src="{{ b.icon | image_url: width: 64 }}" alt="" loading="lazy" width="24" height="24">
+                </div>
+              {%- elsif b.icon_svg != blank -%}
+                <div class="cm-cat__icon">{{ b.icon_svg }}</div>
+              {%- else -%}
+                <div class="cm-cat__icon">
+                  <svg
+                    width="22"
+                    height="22"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.6"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  >
+                    <path d="M12 2l2.39 4.84L20 8l-4 3.9.94 5.5L12 14.77 7.06 17.4 8 11.9 4 8l5.61-1.16L12 2z"/>
+                  </svg>
+                </div>
+              {%- endif -%}
+
+              {%- if b.title != blank -%}
+                <h3 class="cm-cat__card-title">{{ b.title }}</h3>
+              {%- endif -%}
+              {%- if b.description != blank -%}
+                <p class="cm-cat__card-desc">{{ b.description }}</p>
+              {%- endif -%}
+            </div>
+          {%- endfor -%}
+        </div>
+      {%- endif -%}
+
+      {%- if s.btn_label != blank -%}
+        <div class="cm-cat__cta-wrap">
+          <a href="{{ s.btn_link | default: '#' }}" class="cm-cat__btn">{{ s.btn_label }}</a>
+        </div>
+      {%- endif -%}
+    </div>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Catering & Gifting",
+  "tag": "section",
+  "class": "cm-cat-section-wrapper",
+  "max_blocks": 6,
+  "settings": [
+    {
+      "type": "header",
+      "content": "Content"
+    },
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "label": "Eyebrow",
+      "default": "Special Occasions"
+    },
+    {
+      "type": "inline_richtext",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Catering & Corporate Gifting"
+    },
+    {
+      "type": "richtext",
+      "id": "intro",
+      "label": "Intro paragraph",
+      "default": "<p>Make a statement at your next gala, wedding, or corporate event. We offer bespoke packaging and custom flavor profiles for high-volume orders.</p>"
+    },
+    {
+      "type": "header",
+      "content": "CTA button"
+    },
+    {
+      "type": "text",
+      "id": "btn_label",
+      "label": "Button label",
+      "default": "Inquire Now"
+    },
+    {
+      "type": "url",
+      "id": "btn_link",
+      "label": "Button link"
+    },
+    {
+      "type": "range",
+      "id": "btn_radius",
+      "label": "Button corner radius",
+      "min": 0,
+      "max": 40,
+      "step": 1,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "header",
+      "content": "Grid layout"
+    },
+    {
+      "type": "range",
+      "id": "columns",
+      "label": "Desktop columns",
+      "min": 2,
+      "max": 4,
+      "step": 1,
+      "default": 3
+    },
+    {
+      "type": "range",
+      "id": "card_radius",
+      "label": "Card corner radius",
+      "min": 0,
+      "max": 24,
+      "step": 1,
+      "unit": "px",
+      "default": 8
+    },
+    {
+      "type": "header",
+      "content": "Colors — Section"
+    },
+    {
+      "type": "color",
+      "id": "bg_color",
+      "label": "Section background",
+      "default": "#ffffff"
+    },
+    {
+      "type": "color",
+      "id": "text_color",
+      "label": "Heading text",
+      "default": "#1a1a1a"
+    },
+    {
+      "type": "color",
+      "id": "muted_color",
+      "label": "Intro / muted text",
+      "default": "#6b6b6b"
+    },
+    {
+      "type": "color",
+      "id": "accent_color",
+      "label": "Eyebrow accent",
+      "default": "#c9a961"
+    },
+    {
+      "type": "header",
+      "content": "Colors — Cards"
+    },
+    {
+      "type": "color",
+      "id": "card_bg_color",
+      "label": "Card background",
+      "default": "#ffffff"
+    },
+    {
+      "type": "color",
+      "id": "card_border_color",
+      "label": "Card border",
+      "default": "#e8e4dc"
+    },
+    {
+      "type": "color",
+      "id": "card_text_color",
+      "label": "Card title text",
+      "default": "#1a1a1a"
+    },
+    {
+      "type": "color",
+      "id": "card_muted_color",
+      "label": "Card description text",
+      "default": "#6b6b6b"
+    },
+    {
+      "type": "color",
+      "id": "icon_bg_color",
+      "label": "Icon background",
+      "default": "#f5f1ea"
+    },
+    {
+      "type": "color",
+      "id": "icon_color",
+      "label": "Icon color",
+      "default": "#c9a961"
+    },
+    {
+      "type": "header",
+      "content": "Colors — Button"
+    },
+    {
+      "type": "color",
+      "id": "btn_bg_color",
+      "label": "Button background",
+      "default": "#1a1a1a"
+    },
+    {
+      "type": "color",
+      "id": "btn_text_color",
+      "label": "Button text",
+      "default": "#ffffff"
+    },
+    {
+      "type": "color",
+      "id": "btn_bg_hover",
+      "label": "Button background (hover)",
+      "default": "#c9a961"
+    },
+    {
+      "type": "color",
+      "id": "btn_text_hover",
+      "label": "Button text (hover)",
+      "default": "#ffffff"
+    },
+    {
+      "type": "header",
+      "content": "Typography"
+    },
+    {
+      "type": "font_picker",
+      "id": "heading_font",
+      "label": "Heading font",
+      "default": "playfair_display_n4"
+    },
+    {
+      "type": "range",
+      "id": "eyebrow_size",
+      "label": "Eyebrow size",
+      "min": 10,
+      "max": 18,
+      "step": 1,
+      "unit": "px",
+      "default": 12
+    },
+    {
+      "type": "range",
+      "id": "heading_size",
+      "label": "Heading size (desktop)",
+      "min": 24,
+      "max": 72,
+      "step": 2,
+      "unit": "px",
+      "default": 42
+    },
+    {
+      "type": "range",
+      "id": "heading_size_mobile",
+      "label": "Heading size (mobile)",
+      "min": 22,
+      "max": 48,
+      "step": 2,
+      "unit": "px",
+      "default": 30
+    },
+    {
+      "type": "range",
+      "id": "intro_size",
+      "label": "Intro text size",
+      "min": 12,
+      "max": 22,
+      "step": 1,
+      "unit": "px",
+      "default": 15
+    },
+    {
+      "type": "range",
+      "id": "card_title_size",
+      "label": "Card title size",
+      "min": 10,
+      "max": 22,
+      "step": 1,
+      "unit": "px",
+      "default": 12
+    },
+    {
+      "type": "range",
+      "id": "card_desc_size",
+      "label": "Card description size",
+      "min": 11,
+      "max": 18,
+      "step": 1,
+      "unit": "px",
+      "default": 13
+    },
+    {
+      "type": "header",
+      "content": "Spacing"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "label": "Padding top (desktop)",
+      "min": 0,
+      "max": 240,
+      "step": 4,
+      "unit": "px",
+      "default": 100
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "label": "Padding bottom (desktop)",
+      "min": 0,
+      "max": 240,
+      "step": 4,
+      "unit": "px",
+      "default": 100
+    },
+    {
+      "type": "range",
+      "id": "padding_top_mobile",
+      "label": "Padding top (mobile)",
+      "min": 0,
+      "max": 140,
+      "step": 4,
+      "unit": "px",
+      "default": 64
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom_mobile",
+      "label": "Padding bottom (mobile)",
+      "min": 0,
+      "max": 140,
+      "step": 4,
+      "unit": "px",
+      "default": 64
+    }
+  ],
+  "blocks": [
+    {
+      "type": "category",
+      "name": "Category card",
+      "settings": [
+        {
+          "type": "image_picker",
+          "id": "icon",
+          "label": "Icon image (SVG/PNG)"
+        },
+        {
+          "type": "html",
+          "id": "icon_svg",
+          "label": "Inline SVG (alternative to icon image)"
+        },
+        {
+          "type": "text",
+          "id": "title",
+          "label": "Title",
+          "default": "Weddings"
+        },
+        {
+          "type": "textarea",
+          "id": "description",
+          "label": "Description",
+          "default": "Elegant displays and custom flavors for your most special day."
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Catering & Gifting",
+      "blocks": [
+        {
+          "type": "category",
+          "settings": {
+            "title": "Weddings",
+            "description": "Elegant displays and custom flavors for your most special day."
+          }
+        },
+        {
+          "type": "category",
+          "settings": {
+            "title": "Corporate",
+            "description": "Sophisticated gifting that leaves a lasting professional impression."
+          }
+        },
+        {
+          "type": "category",
+          "settings": {
+            "title": "Private Events",
+            "description": "Curate birthdays and anniversaries with a curated dessert bar."
+          }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

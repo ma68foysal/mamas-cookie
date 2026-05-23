@@ -1,0 +1,709 @@
+{%- liquid
+  assign s = section.settings
+  assign section_id = 'cm-insp-' | append: section.id
+
+  assign col1_blocks = section.blocks | where: 'type', 'image_col1'
+  assign col2_blocks = section.blocks | where: 'type', 'image_col2'
+  assign generic_blocks = section.blocks | where: 'type', 'image'
+
+  assign use_generic = false
+  if col1_blocks.size == 0 and col2_blocks.size == 0 and generic_blocks.size > 0
+    assign use_generic = true
+  endif
+-%}
+
+<style>
+  #{{ section_id }} {
+    --cm-ig-bg: {{ s.bg_color }};
+    --cm-ig-text: {{ s.text_color }};
+    --cm-ig-muted: {{ s.muted_color }};
+    --cm-ig-accent: {{ s.accent_color }};
+    --cm-ig-btn-bg: {{ s.btn_bg_color }};
+    --cm-ig-btn-text: {{ s.btn_text_color }};
+    --cm-ig-btn-bg-hover: {{ s.btn_bg_hover }};
+    --cm-ig-btn-text-hover: {{ s.btn_text_hover }};
+    --cm-ig-eyebrow-size: {{ s.eyebrow_size }}px;
+    --cm-ig-heading-size: {{ s.heading_size }}px;
+    --cm-ig-heading-size-mob: {{ s.heading_size_mobile }}px;
+    --cm-ig-body-size: {{ s.body_size }}px;
+    --cm-ig-pad-top: {{ s.padding_top }}px;
+    --cm-ig-pad-bottom: {{ s.padding_bottom }}px;
+    --cm-ig-pad-top-mob: {{ s.padding_top_mobile }}px;
+    --cm-ig-pad-bottom-mob: {{ s.padding_bottom_mobile }}px;
+    --cm-ig-tile-radius: {{ s.tile_radius }}px;
+    --cm-ig-tile-gap: {{ s.tile_gap }}px;
+    --cm-ig-viewport-h: {{ s.viewport_height }}px;
+    --cm-ig-viewport-h-mob: {{ s.viewport_height_mobile }}px;
+    --cm-ig-speed-up: {{ s.scroll_speed_up }}s;
+    --cm-ig-speed-down: {{ s.scroll_speed_down }}s;
+  }
+
+  #{{ section_id }} .cm-ig {
+    background-color: var(--cm-ig-bg);
+    color: var(--cm-ig-text);
+    padding-block: var(--cm-ig-pad-top-mob) var(--cm-ig-pad-bottom-mob);
+    overflow: hidden;
+  }
+
+  @media (min-width: 750px) {
+    #{{ section_id }} .cm-ig {
+      padding-block: var(--cm-ig-pad-top) var(--cm-ig-pad-bottom);
+    }
+  }
+
+  #{{ section_id }} .cm-ig__container {
+    max-width: 1500px;
+    margin: 0 auto;
+    padding-inline: 20px;
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 40px;
+    align-items: center;
+  }
+
+  @media (min-width: 900px) {
+    #{{ section_id }} .cm-ig__container {
+      grid-template-columns: 1fr 1.1fr;
+      gap: 80px;
+      padding-inline: 48px;
+    }
+    #{{ section_id }} .cm-ig[data-gallery-position="left"]  .cm-ig__content { order: 2; }
+    #{{ section_id }} .cm-ig[data-gallery-position="left"]  .cm-ig__gallery { order: 1; }
+    #{{ section_id }} .cm-ig[data-gallery-position="right"] .cm-ig__content { order: 1; }
+    #{{ section_id }} .cm-ig[data-gallery-position="right"] .cm-ig__gallery { order: 2; }
+  }
+
+  #{{ section_id }} .cm-ig__content {
+    display: flex;
+    flex-direction: column;
+    gap: 22px;
+    max-width: 540px;
+  }
+
+  #{{ section_id }} .cm-ig__eyebrow {
+    color: var(--cm-ig-accent);
+    font-size: var(--cm-ig-eyebrow-size);
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    font-weight: 500;
+    margin: 0;
+  }
+
+  #{{ section_id }} .cm-ig__heading {
+    font-family: {{ s.heading_font.family | default: "'Playfair Display', serif" }}, {{ s.heading_font.fallback_families | default: "serif" }};
+    font-style: {{ s.heading_font.style }};
+    font-weight: {{ s.heading_font.weight | default: 400 }};
+    font-size: var(--cm-ig-heading-size-mob);
+    line-height: 1.05;
+    margin: 0;
+    color: var(--cm-ig-text);
+  }
+
+  @media (min-width: 750px) {
+    #{{ section_id }} .cm-ig__heading {
+      font-size: var(--cm-ig-heading-size);
+    }
+  }
+
+  #{{ section_id }} .cm-ig__body {
+    color: var(--cm-ig-muted);
+    font-size: var(--cm-ig-body-size);
+    line-height: 1.65;
+    margin: 0;
+  }
+  #{{ section_id }} .cm-ig__body p { margin: 0 0 0.8em 0; }
+  #{{ section_id }} .cm-ig__body p:last-child { margin-bottom: 0; }
+
+  #{{ section_id }} .cm-ig__btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px 36px;
+    background-color: var(--cm-ig-btn-bg);
+    color: var(--cm-ig-btn-text);
+    border: 1px solid var(--cm-ig-btn-bg);
+    font-size: 13px;
+    font-weight: 500;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    text-decoration: none;
+    cursor: pointer;
+    transition: all 0.25s ease;
+    width: fit-content;
+    border-radius: {{ s.btn_radius }}px;
+  }
+  #{{ section_id }} .cm-ig__btn:hover {
+    background-color: var(--cm-ig-btn-bg-hover);
+    color: var(--cm-ig-btn-text-hover);
+    border-color: var(--cm-ig-btn-bg-hover);
+  }
+
+  /* Gallery */
+  #{{ section_id }} .cm-ig__gallery {
+    position: relative;
+    width: 100%;
+    height: var(--cm-ig-viewport-h-mob);
+    overflow: hidden;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--cm-ig-tile-gap);
+    /* Fade top/bottom edges for nicer infinite scroll feel */
+    -webkit-mask-image: linear-gradient(to bottom, transparent 0%, black 8%, black 92%, transparent 100%);
+            mask-image: linear-gradient(to bottom, transparent 0%, black 8%, black 92%, transparent 100%);
+  }
+
+  @media (min-width: 750px) {
+    #{{ section_id }} .cm-ig__gallery {
+      height: var(--cm-ig-viewport-h);
+    }
+  }
+
+  #{{ section_id }} .cm-ig__col {
+    position: relative;
+    overflow: hidden;
+  }
+
+  #{{ section_id }} .cm-ig__track {
+    display: flex;
+    flex-direction: column;
+    gap: var(--cm-ig-tile-gap);
+    will-change: transform;
+  }
+
+  #{{ section_id }} .cm-ig__col--up .cm-ig__track {
+    animation: cm-ig-scroll-up var(--cm-ig-speed-up) linear infinite;
+  }
+
+  #{{ section_id }} .cm-ig__col--down .cm-ig__track {
+    animation: cm-ig-scroll-down var(--cm-ig-speed-down) linear infinite;
+  }
+
+  {%- if s.pause_on_hover -%}
+  #{{ section_id }} .cm-ig__gallery:hover .cm-ig__track {
+    animation-play-state: paused;
+  }
+  {%- endif -%}
+
+  @keyframes cm-ig-scroll-up {
+    from { transform: translateY(0); }
+    to   { transform: translateY(-50%); }
+  }
+  @keyframes cm-ig-scroll-down {
+    from { transform: translateY(-50%); }
+    to   { transform: translateY(0); }
+  }
+
+  #{{ section_id }} .cm-ig__tile {
+    width: 100%;
+    aspect-ratio: 1 / 1;
+    overflow: hidden;
+    border-radius: var(--cm-ig-tile-radius);
+    background-color: #f0ece5;
+    display: block;
+  }
+
+  #{{ section_id }} .cm-ig__tile img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    #{{ section_id }} .cm-ig__col--up .cm-ig__track,
+    #{{ section_id }} .cm-ig__col--down .cm-ig__track {
+      animation: none;
+    }
+  }
+</style>
+
+<section id="{{ section_id }}" class="cm-ig-section">
+  <div class="cm-ig" data-gallery-position="{{ s.gallery_position }}">
+    <div class="cm-ig__container">
+      <div class="cm-ig__content">
+        {%- if s.eyebrow != blank -%}
+          <p class="cm-ig__eyebrow">{{ s.eyebrow }}</p>
+        {%- endif -%}
+        {%- if s.heading != blank -%}
+          <h2 class="cm-ig__heading">{{ s.heading }}</h2>
+        {%- endif -%}
+        {%- if s.body != blank -%}
+          <div class="cm-ig__body">{{ s.body }}</div>
+        {%- endif -%}
+        {%- if s.btn_label != blank -%}
+          <a href="{{ s.btn_link | default: '#' }}" class="cm-ig__btn">{{ s.btn_label }}</a>
+        {%- endif -%}
+      </div>
+
+      <div class="cm-ig__gallery">
+        {%- liquid
+          assign col1_render = col1_blocks
+          assign col2_render = col2_blocks
+          if use_generic
+            assign col1_render = ''
+            assign col2_render = ''
+          endif
+        -%}
+
+        {%- comment -%} Column 1 — scrolls UP {%- endcomment -%}
+        <div class="cm-ig__col cm-ig__col--up">
+          <div class="cm-ig__track">
+            {%- if use_generic -%}
+              {%- for block in generic_blocks -%}
+                {%- assign idx_mod = forloop.index0 | modulo: 2 -%}
+                {%- if idx_mod == 0 -%}
+                  {%- assign b = block.settings -%}
+                  <div class="cm-ig__tile" {{ block.shopify_attributes }}>
+                    {%- if b.image != blank -%}
+                      <img
+                        src="{{ b.image | image_url: width: 600 }}"
+                        srcset="{{ b.image | image_url: width: 400 }} 400w, {{ b.image | image_url: width: 600 }} 600w, {{ b.image | image_url: width: 800 }} 800w"
+                        sizes="(min-width:900px) 320px, 45vw"
+                        alt="{{ b.image.alt | escape }}"
+                        loading="lazy"
+                        width="{{ b.image.width }}"
+                        height="{{ b.image.height }}"
+                      >
+                    {%- else -%}
+                      {{ 'image' | placeholder_svg_tag: '' }}
+                    {%- endif -%}
+                  </div>
+                {%- endif -%}
+              {%- endfor -%}
+              {%- comment -%} Duplicate for seamless loop {%- endcomment -%}
+              {%- for block in generic_blocks -%}
+                {%- assign idx_mod = forloop.index0 | modulo: 2 -%}
+                {%- if idx_mod == 0 -%}
+                  {%- assign b = block.settings -%}
+                  <div class="cm-ig__tile" aria-hidden="true">
+                    {%- if b.image != blank -%}
+                      <img src="{{ b.image | image_url: width: 600 }}" alt="" loading="lazy">
+                    {%- else -%}
+                      {{ 'image' | placeholder_svg_tag: '' }}
+                    {%- endif -%}
+                  </div>
+                {%- endif -%}
+              {%- endfor -%}
+            {%- else -%}
+              {%- for block in col1_blocks -%}
+                {%- assign b = block.settings -%}
+                <div class="cm-ig__tile" {{ block.shopify_attributes }}>
+                  {%- if b.image != blank -%}
+                    <img
+                      src="{{ b.image | image_url: width: 600 }}"
+                      srcset="{{ b.image | image_url: width: 400 }} 400w, {{ b.image | image_url: width: 600 }} 600w, {{ b.image | image_url: width: 800 }} 800w"
+                      sizes="(min-width:900px) 320px, 45vw"
+                      alt="{{ b.image.alt | escape }}"
+                      loading="lazy"
+                      width="{{ b.image.width }}"
+                      height="{{ b.image.height }}"
+                    >
+                  {%- else -%}
+                    {{ 'image' | placeholder_svg_tag: '' }}
+                  {%- endif -%}
+                </div>
+              {%- endfor -%}
+              {%- for block in col1_blocks -%}
+                {%- assign b = block.settings -%}
+                <div class="cm-ig__tile" aria-hidden="true">
+                  {%- if b.image != blank -%}
+                    <img src="{{ b.image | image_url: width: 600 }}" alt="" loading="lazy">
+                  {%- else -%}
+                    {{ 'image' | placeholder_svg_tag: '' }}
+                  {%- endif -%}
+                </div>
+              {%- endfor -%}
+            {%- endif -%}
+          </div>
+        </div>
+
+        {%- comment -%} Column 2 — scrolls DOWN {%- endcomment -%}
+        <div class="cm-ig__col cm-ig__col--down">
+          <div class="cm-ig__track">
+            {%- if use_generic -%}
+              {%- for block in generic_blocks -%}
+                {%- assign idx_mod = forloop.index0 | modulo: 2 -%}
+                {%- if idx_mod == 1 -%}
+                  {%- assign b = block.settings -%}
+                  <div class="cm-ig__tile" {{ block.shopify_attributes }}>
+                    {%- if b.image != blank -%}
+                      <img
+                        src="{{ b.image | image_url: width: 600 }}"
+                        srcset="{{ b.image | image_url: width: 400 }} 400w, {{ b.image | image_url: width: 600 }} 600w, {{ b.image | image_url: width: 800 }} 800w"
+                        sizes="(min-width:900px) 320px, 45vw"
+                        alt="{{ b.image.alt | escape }}"
+                        loading="lazy"
+                        width="{{ b.image.width }}"
+                        height="{{ b.image.height }}"
+                      >
+                    {%- else -%}
+                      {{ 'image' | placeholder_svg_tag: '' }}
+                    {%- endif -%}
+                  </div>
+                {%- endif -%}
+              {%- endfor -%}
+              {%- for block in generic_blocks -%}
+                {%- assign idx_mod = forloop.index0 | modulo: 2 -%}
+                {%- if idx_mod == 1 -%}
+                  {%- assign b = block.settings -%}
+                  <div class="cm-ig__tile" aria-hidden="true">
+                    {%- if b.image != blank -%}
+                      <img src="{{ b.image | image_url: width: 600 }}" alt="" loading="lazy">
+                    {%- else -%}
+                      {{ 'image' | placeholder_svg_tag: '' }}
+                    {%- endif -%}
+                  </div>
+                {%- endif -%}
+              {%- endfor -%}
+            {%- else -%}
+              {%- for block in col2_blocks -%}
+                {%- assign b = block.settings -%}
+                <div class="cm-ig__tile" {{ block.shopify_attributes }}>
+                  {%- if b.image != blank -%}
+                    <img
+                      src="{{ b.image | image_url: width: 600 }}"
+                      srcset="{{ b.image | image_url: width: 400 }} 400w, {{ b.image | image_url: width: 600 }} 600w, {{ b.image | image_url: width: 800 }} 800w"
+                      sizes="(min-width:900px) 320px, 45vw"
+                      alt="{{ b.image.alt | escape }}"
+                      loading="lazy"
+                      width="{{ b.image.width }}"
+                      height="{{ b.image.height }}"
+                    >
+                  {%- else -%}
+                    {{ 'image' | placeholder_svg_tag: '' }}
+                  {%- endif -%}
+                </div>
+              {%- endfor -%}
+              {%- for block in col2_blocks -%}
+                {%- assign b = block.settings -%}
+                <div class="cm-ig__tile" aria-hidden="true">
+                  {%- if b.image != blank -%}
+                    <img src="{{ b.image | image_url: width: 600 }}" alt="" loading="lazy">
+                  {%- else -%}
+                    {{ 'image' | placeholder_svg_tag: '' }}
+                  {%- endif -%}
+                </div>
+              {%- endfor -%}
+            {%- endif -%}
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Inspiration Gallery",
+  "tag": "section",
+  "class": "cm-ig-section-wrapper",
+  "max_blocks": 24,
+  "settings": [
+    {
+      "type": "header",
+      "content": "Content"
+    },
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "label": "Eyebrow",
+      "default": "Inspiration"
+    },
+    {
+      "type": "inline_richtext",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Looking for some cookie inspiration?"
+    },
+    {
+      "type": "richtext",
+      "id": "body",
+      "label": "Body",
+      "default": "<p>Whether it's a wedding, corporate gift, or a sweet pick-me-up — we've got a dozen flavors for every occasion. Browse our gallery for ideas.</p>"
+    },
+    {
+      "type": "text",
+      "id": "btn_label",
+      "label": "Button label",
+      "default": "Browse Our Gallery"
+    },
+    {
+      "type": "url",
+      "id": "btn_link",
+      "label": "Button link"
+    },
+    {
+      "type": "range",
+      "id": "btn_radius",
+      "label": "Button corner radius",
+      "min": 0,
+      "max": 40,
+      "step": 1,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "header",
+      "content": "Gallery layout"
+    },
+    {
+      "type": "select",
+      "id": "gallery_position",
+      "label": "Gallery position (desktop)",
+      "options": [
+        { "value": "right", "label": "Right" },
+        { "value": "left", "label": "Left" }
+      ],
+      "default": "right"
+    },
+    {
+      "type": "range",
+      "id": "viewport_height",
+      "label": "Gallery height (desktop)",
+      "min": 360,
+      "max": 900,
+      "step": 20,
+      "unit": "px",
+      "default": 600
+    },
+    {
+      "type": "range",
+      "id": "viewport_height_mobile",
+      "label": "Gallery height (mobile)",
+      "min": 240,
+      "max": 700,
+      "step": 20,
+      "unit": "px",
+      "default": 420
+    },
+    {
+      "type": "range",
+      "id": "tile_radius",
+      "label": "Tile corner radius",
+      "min": 0,
+      "max": 32,
+      "step": 1,
+      "unit": "px",
+      "default": 8
+    },
+    {
+      "type": "range",
+      "id": "tile_gap",
+      "label": "Gap between tiles",
+      "min": 4,
+      "max": 32,
+      "step": 2,
+      "unit": "px",
+      "default": 12
+    },
+    {
+      "type": "header",
+      "content": "Parallax scroll behavior"
+    },
+    {
+      "type": "range",
+      "id": "scroll_speed_up",
+      "label": "Up-column speed (lower = faster)",
+      "min": 10,
+      "max": 80,
+      "step": 2,
+      "unit": "s",
+      "default": 28
+    },
+    {
+      "type": "range",
+      "id": "scroll_speed_down",
+      "label": "Down-column speed (lower = faster)",
+      "min": 10,
+      "max": 80,
+      "step": 2,
+      "unit": "s",
+      "default": 34
+    },
+    {
+      "type": "checkbox",
+      "id": "pause_on_hover",
+      "label": "Pause scroll on hover",
+      "default": true
+    },
+    {
+      "type": "header",
+      "content": "Colors"
+    },
+    {
+      "type": "color",
+      "id": "bg_color",
+      "label": "Section background",
+      "default": "#ffffff"
+    },
+    {
+      "type": "color",
+      "id": "text_color",
+      "label": "Heading text",
+      "default": "#1a1a1a"
+    },
+    {
+      "type": "color",
+      "id": "muted_color",
+      "label": "Body / description text",
+      "default": "#6b6b6b"
+    },
+    {
+      "type": "color",
+      "id": "accent_color",
+      "label": "Eyebrow accent",
+      "default": "#c9a961"
+    },
+    {
+      "type": "color",
+      "id": "btn_bg_color",
+      "label": "Button background",
+      "default": "#1a1a1a"
+    },
+    {
+      "type": "color",
+      "id": "btn_text_color",
+      "label": "Button text",
+      "default": "#ffffff"
+    },
+    {
+      "type": "color",
+      "id": "btn_bg_hover",
+      "label": "Button background (hover)",
+      "default": "#c9a961"
+    },
+    {
+      "type": "color",
+      "id": "btn_text_hover",
+      "label": "Button text (hover)",
+      "default": "#ffffff"
+    },
+    {
+      "type": "header",
+      "content": "Typography"
+    },
+    {
+      "type": "font_picker",
+      "id": "heading_font",
+      "label": "Heading font",
+      "default": "playfair_display_n4"
+    },
+    {
+      "type": "range",
+      "id": "eyebrow_size",
+      "label": "Eyebrow size",
+      "min": 10,
+      "max": 18,
+      "step": 1,
+      "unit": "px",
+      "default": 12
+    },
+    {
+      "type": "range",
+      "id": "heading_size",
+      "label": "Heading size (desktop)",
+      "min": 28,
+      "max": 96,
+      "step": 2,
+      "unit": "px",
+      "default": 56
+    },
+    {
+      "type": "range",
+      "id": "heading_size_mobile",
+      "label": "Heading size (mobile)",
+      "min": 22,
+      "max": 56,
+      "step": 2,
+      "unit": "px",
+      "default": 34
+    },
+    {
+      "type": "range",
+      "id": "body_size",
+      "label": "Body size",
+      "min": 12,
+      "max": 22,
+      "step": 1,
+      "unit": "px",
+      "default": 15
+    },
+    {
+      "type": "header",
+      "content": "Spacing"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "label": "Padding top (desktop)",
+      "min": 0,
+      "max": 240,
+      "step": 4,
+      "unit": "px",
+      "default": 100
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "label": "Padding bottom (desktop)",
+      "min": 0,
+      "max": 240,
+      "step": 4,
+      "unit": "px",
+      "default": 100
+    },
+    {
+      "type": "range",
+      "id": "padding_top_mobile",
+      "label": "Padding top (mobile)",
+      "min": 0,
+      "max": 140,
+      "step": 4,
+      "unit": "px",
+      "default": 64
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom_mobile",
+      "label": "Padding bottom (mobile)",
+      "min": 0,
+      "max": 140,
+      "step": 4,
+      "unit": "px",
+      "default": 64
+    }
+  ],
+  "blocks": [
+    {
+      "type": "image_col1",
+      "name": "Image — Up column",
+      "settings": [{ "type": "image_picker", "id": "image", "label": "Image" }]
+    },
+    {
+      "type": "image_col2",
+      "name": "Image — Down column",
+      "settings": [{ "type": "image_picker", "id": "image", "label": "Image" }]
+    },
+    {
+      "type": "image",
+      "name": "Image (auto-split)",
+      "settings": [{ "type": "image_picker", "id": "image", "label": "Image" }]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Inspiration Gallery",
+      "blocks": [
+        { "type": "image_col1" },
+        { "type": "image_col1" },
+        { "type": "image_col1" },
+        { "type": "image_col1" },
+        { "type": "image_col2" },
+        { "type": "image_col2" },
+        { "type": "image_col2" },
+        { "type": "image_col2" }
+      ]
+    }
+  ]
+}
+{% endschema %}

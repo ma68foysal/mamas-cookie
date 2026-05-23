@@ -1,0 +1,475 @@
+{%- liquid
+  assign s = section.settings
+  assign section_id = 'cm-heritage-' | append: section.id
+-%}
+
+<style>
+  #{{ section_id }} {
+    --cm-her-bg: {{ s.bg_color }};
+    --cm-her-text: {{ s.text_color }};
+    --cm-her-muted: {{ s.muted_color }};
+    --cm-her-accent: {{ s.accent_color }};
+    --cm-her-link: {{ s.link_color }};
+    --cm-her-link-hover: {{ s.link_hover_color }};
+    --cm-her-eyebrow-size: {{ s.eyebrow_size }}px;
+    --cm-her-heading-size: {{ s.heading_size }}px;
+    --cm-her-heading-size-mob: {{ s.heading_size_mobile }}px;
+    --cm-her-body-size: {{ s.body_size }}px;
+    --cm-her-pad-top: {{ s.padding_top }}px;
+    --cm-her-pad-bottom: {{ s.padding_bottom }}px;
+    --cm-her-pad-top-mob: {{ s.padding_top_mobile }}px;
+    --cm-her-pad-bottom-mob: {{ s.padding_bottom_mobile }}px;
+    --cm-her-img-radius: {{ s.image_radius }}px;
+    --cm-her-img-h: {{ s.image_height }}px;
+    --cm-her-img-h-mob: {{ s.image_height_mobile }}px;
+  }
+
+  #{{ section_id }} .cm-her {
+    background-color: var(--cm-her-bg);
+    color: var(--cm-her-text);
+    padding-block: var(--cm-her-pad-top-mob) var(--cm-her-pad-bottom-mob);
+  }
+
+  @media (min-width: 750px) {
+    #{{ section_id }} .cm-her {
+      padding-block: var(--cm-her-pad-top) var(--cm-her-pad-bottom);
+    }
+  }
+
+  #{{ section_id }} .cm-her__container {
+    max-width: 1400px;
+    margin: 0 auto;
+    padding-inline: 20px;
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 32px;
+    align-items: center;
+  }
+
+  @media (min-width: 900px) {
+    #{{ section_id }} .cm-her__container {
+      grid-template-columns: 1fr 1fr;
+      gap: 64px;
+      padding-inline: 48px;
+    }
+
+    #{{ section_id }} .cm-her[data-image-position="right"] .cm-her__content { order: 1; }
+    #{{ section_id }} .cm-her[data-image-position="right"] .cm-her__media   { order: 2; }
+    #{{ section_id }} .cm-her[data-image-position="left"]  .cm-her__content { order: 2; }
+    #{{ section_id }} .cm-her[data-image-position="left"]  .cm-her__media   { order: 1; }
+  }
+
+  #{{ section_id }} .cm-her__content {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+    max-width: 560px;
+  }
+
+  #{{ section_id }} .cm-her__eyebrow {
+    color: var(--cm-her-accent);
+    font-size: var(--cm-her-eyebrow-size);
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    font-weight: 500;
+    margin: 0;
+  }
+
+  #{{ section_id }} .cm-her__heading {
+    font-family: {{ s.heading_font.family | default: "'Playfair Display', serif" }}, {{ s.heading_font.fallback_families | default: "serif" }};
+    font-style: {{ s.heading_font.style }};
+    font-weight: {{ s.heading_font.weight | default: 400 }};
+    font-size: var(--cm-her-heading-size-mob);
+    line-height: 1.1;
+    margin: 0;
+    color: var(--cm-her-text);
+  }
+
+  @media (min-width: 750px) {
+    #{{ section_id }} .cm-her__heading {
+      font-size: var(--cm-her-heading-size);
+    }
+  }
+
+  #{{ section_id }} .cm-her__body {
+    color: var(--cm-her-muted);
+    font-size: var(--cm-her-body-size);
+    line-height: 1.7;
+    margin: 0;
+  }
+
+  #{{ section_id }} .cm-her__body p { margin: 0 0 1em 0; }
+  #{{ section_id }} .cm-her__body p:last-child { margin-bottom: 0; }
+
+  #{{ section_id }} .cm-her__link {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--cm-her-link);
+    font-size: 13px;
+    font-weight: 500;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    text-decoration: none;
+    padding-bottom: 4px;
+    border-bottom: 1px solid var(--cm-her-link);
+    width: fit-content;
+    transition: color 0.25s ease, border-color 0.25s ease;
+  }
+
+  #{{ section_id }} .cm-her__link:hover {
+    color: var(--cm-her-link-hover);
+    border-color: var(--cm-her-link-hover);
+  }
+
+  #{{ section_id }} .cm-her__media {
+    position: relative;
+    width: 100%;
+    height: var(--cm-her-img-h-mob);
+    overflow: hidden;
+    border-radius: var(--cm-her-img-radius);
+    background-color: #2a2a2a;
+  }
+
+  @media (min-width: 750px) {
+    #{{ section_id }} .cm-her__media {
+      height: var(--cm-her-img-h);
+    }
+  }
+
+  #{{ section_id }} .cm-her__media img,
+  #{{ section_id }} .cm-her__media video {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  #{{ section_id }} .cm-her__media-frame {
+    position: absolute;
+    inset: 14px;
+    border: 1px solid {{ s.frame_color }};
+    border-radius: var(--cm-her-img-radius);
+    pointer-events: none;
+    display: {% if s.show_frame %}block{% else %}none{% endif %};
+  }
+</style>
+
+<section id="{{ section_id }}" class="cm-her-section">
+  <div class="cm-her" data-image-position="{{ s.image_position }}">
+    <div class="cm-her__container">
+      <div class="cm-her__content">
+        {%- if s.eyebrow != blank -%}
+          <p class="cm-her__eyebrow">{{ s.eyebrow }}</p>
+        {%- endif -%}
+
+        {%- if s.heading != blank -%}
+          <h2 class="cm-her__heading">{{ s.heading }}</h2>
+        {%- endif -%}
+
+        {%- if s.body != blank -%}
+          <div class="cm-her__body">{{ s.body }}</div>
+        {%- endif -%}
+
+        {%- if s.link_label != blank -%}
+          <a href="{{ s.link_url | default: '#' }}" class="cm-her__link">
+            {{ s.link_label }}
+            <svg
+              width="14"
+              height="14"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <line x1="5" y1="12" x2="19" y2="12"></line>
+              <polyline points="12 5 19 12 12 19"></polyline>
+            </svg>
+          </a>
+        {%- endif -%}
+      </div>
+
+      <div class="cm-her__media">
+        {%- if s.video != blank -%}
+          <video
+            autoplay
+            muted
+            loop
+            playsinline
+            {% if s.image != blank %}
+              poster="{{ s.image | image_url: width: 1200 }}"
+            {% endif %}
+          >
+            {%- for source in s.video.sources -%}
+              <source src="{{ source.url }}" type="{{ source.mime_type }}">
+            {%- endfor -%}
+          </video>
+        {%- elsif s.image != blank -%}
+          <img
+            src="{{ s.image | image_url: width: 1200 }}"
+            srcset="{{ s.image | image_url: width: 600 }} 600w, {{ s.image | image_url: width: 900 }} 900w, {{ s.image | image_url: width: 1200 }} 1200w, {{ s.image | image_url: width: 1600 }} 1600w"
+            sizes="(min-width:900px) 50vw, 100vw"
+            alt="{{ s.image.alt | default: s.heading | escape }}"
+            loading="lazy"
+            width="{{ s.image.width }}"
+            height="{{ s.image.height }}"
+          >
+        {%- else -%}
+          {{ 'lifestyle-2' | placeholder_svg_tag: '' }}
+        {%- endif -%}
+
+        <div class="cm-her__media-frame">&nbsp;</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Heritage Story",
+  "tag": "section",
+  "class": "cm-her-section-wrapper",
+  "settings": [
+    {
+      "type": "header",
+      "content": "Content"
+    },
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "label": "Eyebrow",
+      "default": "The Heritage"
+    },
+    {
+      "type": "inline_richtext",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Crafted by Hand, Delivered by Heart."
+    },
+    {
+      "type": "richtext",
+      "id": "body",
+      "label": "Body",
+      "default": "<p>Mamas Dozens was born from a singular vision: to elevate the humble cookie into a masterpiece of small-batch artistry. What started in a family kitchen has evolved into a boutique bakery dedicated to the pursuit of the perfect crumb.</p><p>Every batch is small, every ingredient is sourced with uncompromising standards, and every dozen is a testament to the belief that luxury should be tasted, not just seen.</p>"
+    },
+    {
+      "type": "text",
+      "id": "link_label",
+      "label": "Link label",
+      "default": "Read Our Full Story"
+    },
+    {
+      "type": "url",
+      "id": "link_url",
+      "label": "Link URL"
+    },
+    {
+      "type": "header",
+      "content": "Media"
+    },
+    {
+      "type": "image_picker",
+      "id": "image",
+      "label": "Image"
+    },
+    {
+      "type": "video",
+      "id": "video",
+      "label": "Video (optional — overrides image)"
+    },
+    {
+      "type": "select",
+      "id": "image_position",
+      "label": "Image position (desktop)",
+      "options": [
+        { "value": "left", "label": "Left" },
+        { "value": "right", "label": "Right" }
+      ],
+      "default": "right"
+    },
+    {
+      "type": "range",
+      "id": "image_height",
+      "label": "Image height (desktop)",
+      "min": 320,
+      "max": 720,
+      "step": 10,
+      "unit": "px",
+      "default": 480
+    },
+    {
+      "type": "range",
+      "id": "image_height_mobile",
+      "label": "Image height (mobile)",
+      "min": 220,
+      "max": 520,
+      "step": 10,
+      "unit": "px",
+      "default": 320
+    },
+    {
+      "type": "range",
+      "id": "image_radius",
+      "label": "Image corner radius",
+      "min": 0,
+      "max": 32,
+      "step": 1,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "checkbox",
+      "id": "show_frame",
+      "label": "Show decorative inset frame on image",
+      "default": true
+    },
+    {
+      "type": "color",
+      "id": "frame_color",
+      "label": "Frame color",
+      "default": "#c9a961"
+    },
+    {
+      "type": "header",
+      "content": "Colors"
+    },
+    {
+      "type": "color",
+      "id": "bg_color",
+      "label": "Background",
+      "default": "#0f0f0f"
+    },
+    {
+      "type": "color",
+      "id": "text_color",
+      "label": "Heading & eyebrow text base",
+      "default": "#ffffff"
+    },
+    {
+      "type": "color",
+      "id": "muted_color",
+      "label": "Body text",
+      "default": "#b8b0a3"
+    },
+    {
+      "type": "color",
+      "id": "accent_color",
+      "label": "Eyebrow accent",
+      "default": "#c9a961"
+    },
+    {
+      "type": "color",
+      "id": "link_color",
+      "label": "Link color",
+      "default": "#ffffff"
+    },
+    {
+      "type": "color",
+      "id": "link_hover_color",
+      "label": "Link hover color",
+      "default": "#c9a961"
+    },
+    {
+      "type": "header",
+      "content": "Typography"
+    },
+    {
+      "type": "font_picker",
+      "id": "heading_font",
+      "label": "Heading font",
+      "default": "playfair_display_i4"
+    },
+    {
+      "type": "range",
+      "id": "eyebrow_size",
+      "label": "Eyebrow size",
+      "min": 10,
+      "max": 18,
+      "step": 1,
+      "unit": "px",
+      "default": 12
+    },
+    {
+      "type": "range",
+      "id": "heading_size",
+      "label": "Heading size (desktop)",
+      "min": 24,
+      "max": 80,
+      "step": 2,
+      "unit": "px",
+      "default": 48
+    },
+    {
+      "type": "range",
+      "id": "heading_size_mobile",
+      "label": "Heading size (mobile)",
+      "min": 22,
+      "max": 56,
+      "step": 2,
+      "unit": "px",
+      "default": 32
+    },
+    {
+      "type": "range",
+      "id": "body_size",
+      "label": "Body size",
+      "min": 12,
+      "max": 22,
+      "step": 1,
+      "unit": "px",
+      "default": 15
+    },
+    {
+      "type": "header",
+      "content": "Spacing"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "label": "Padding top (desktop)",
+      "min": 0,
+      "max": 240,
+      "step": 4,
+      "unit": "px",
+      "default": 100
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "label": "Padding bottom (desktop)",
+      "min": 0,
+      "max": 240,
+      "step": 4,
+      "unit": "px",
+      "default": 100
+    },
+    {
+      "type": "range",
+      "id": "padding_top_mobile",
+      "label": "Padding top (mobile)",
+      "min": 0,
+      "max": 140,
+      "step": 4,
+      "unit": "px",
+      "default": 64
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom_mobile",
+      "label": "Padding bottom (mobile)",
+      "min": 0,
+      "max": 140,
+      "step": 4,
+      "unit": "px",
+      "default": 64
+    }
+  ],
+  "presets": [
+    {
+      "name": "Heritage Story"
+    }
+  ]
+}
+{% endschema %}

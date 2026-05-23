@@ -1,0 +1,910 @@
+{%- liquid
+  assign s = section.settings
+  assign section_id = 'cm-hero-' | append: section.id
+-%}
+
+<style>
+  #{{ section_id }} {
+    --cm-hero-bg: {{ s.bg_color }};
+    --cm-hero-text: {{ s.text_color }};
+    --cm-hero-accent: {{ s.accent_color }};
+    --cm-hero-btn-bg: {{ s.btn_bg_color }};
+    --cm-hero-btn-text: {{ s.btn_text_color }};
+    --cm-hero-btn-bg-hover: {{ s.btn_bg_hover }};
+    --cm-hero-btn-text-hover: {{ s.btn_text_hover }};
+    --cm-hero-overlay: {{ s.overlay_color }};
+    --cm-hero-overlay-opacity: {{ s.overlay_opacity | divided_by: 100.0 }};
+    --cm-hero-min-h-desk: {{ s.min_height_desktop }}px;
+    --cm-hero-min-h-mob: {{ s.min_height_mobile }}px;
+    --cm-hero-pad-top: {{ s.padding_top }}px;
+    --cm-hero-pad-bottom: {{ s.padding_bottom }}px;
+    --cm-hero-pad-top-mob: {{ s.padding_top_mobile }}px;
+    --cm-hero-pad-bottom-mob: {{ s.padding_bottom_mobile }}px;
+    --cm-hero-heading-size: {{ s.heading_size }}px;
+    --cm-hero-heading-size-mob: {{ s.heading_size_mobile }}px;
+    --cm-hero-subheading-size: {{ s.subheading_size }}px;
+    --cm-hero-body-size: {{ s.body_size }}px;
+    --cm-hero-content-max-w: {{ s.content_max_width }}px;
+    --cm-hero-autoplay-speed: {{ s.autoplay_speed }}s;
+  }
+
+  #{{ section_id }} .cm-hero {
+    position: relative;
+    background-color: var(--cm-hero-bg);
+    padding-block: var(--cm-hero-pad-top-mob) var(--cm-hero-pad-bottom-mob);
+    overflow: hidden;
+  }
+
+  @media (min-width: 750px) {
+    #{{ section_id }} .cm-hero {
+      padding-block: var(--cm-hero-pad-top) var(--cm-hero-pad-bottom);
+    }
+  }
+
+  #{{ section_id }} .cm-hero__viewport {
+    position: relative;
+    width: 100%;
+    overflow: hidden;
+  }
+
+  #{{ section_id }} .cm-hero__track {
+    display: flex;
+    width: 100%;
+    transition: transform 0.7s cubic-bezier(0.65, 0, 0.35, 1);
+  }
+
+  #{{ section_id }} .cm-hero__slide {
+    flex: 0 0 100%;
+    position: relative;
+    min-height: var(--cm-hero-min-h-mob);
+    display: flex;
+    align-items: center;
+  }
+
+  @media (min-width: 750px) {
+    #{{ section_id }} .cm-hero__slide {
+      min-height: var(--cm-hero-min-h-desk);
+    }
+  }
+
+  #{{ section_id }} .cm-hero__media {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+  }
+
+  #{{ section_id }} .cm-hero__media img,
+  #{{ section_id }} .cm-hero__media video {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center;
+    display: block;
+  }
+
+  #{{ section_id }} .cm-hero__overlay {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    background-color: var(--cm-hero-overlay);
+    opacity: var(--cm-hero-overlay-opacity);
+    pointer-events: none;
+  }
+
+  #{{ section_id }} .cm-hero__content {
+    position: relative;
+    z-index: 2;
+    width: 100%;
+    max-width: 1400px;
+    margin: 0 auto;
+    padding-inline: 24px;
+  }
+
+  @media (min-width: 750px) {
+    #{{ section_id }} .cm-hero__content {
+      padding-inline: 48px;
+    }
+  }
+
+  #{{ section_id }} .cm-hero__inner {
+    max-width: var(--cm-hero-content-max-w);
+    display: flex;
+    flex-direction: column;
+  }
+
+  #{{ section_id }} .cm-hero[data-h-align="left"] .cm-hero__inner { margin-inline: 0 auto 0 0; align-items: flex-start; text-align: left; }
+  #{{ section_id }} .cm-hero[data-h-align="center"] .cm-hero__inner { margin-inline: auto; align-items: center; text-align: center; }
+  #{{ section_id }} .cm-hero[data-h-align="right"] .cm-hero__inner { margin-inline: auto 0 0 auto; align-items: flex-end; text-align: right; }
+
+  #{{ section_id }} .cm-hero[data-v-align="top"] .cm-hero__slide { align-items: flex-start; padding-top: 6vh; }
+  #{{ section_id }} .cm-hero[data-v-align="center"] .cm-hero__slide { align-items: center; }
+  #{{ section_id }} .cm-hero[data-v-align="bottom"] .cm-hero__slide { align-items: flex-end; padding-bottom: 6vh; }
+
+  #{{ section_id }} .cm-hero__subheading {
+    color: var(--cm-hero-accent);
+    font-size: var(--cm-hero-subheading-size);
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    font-weight: 500;
+    margin: 0 0 16px 0;
+    line-height: 1.4;
+  }
+
+  #{{ section_id }} .cm-hero__heading {
+    color: var(--cm-hero-text);
+    font-family: {{ s.heading_font.family | default: "'Playfair Display', serif" }}, {{ s.heading_font.fallback_families | default: "serif" }};
+    font-style: {{ s.heading_font.style }};
+    font-weight: {{ s.heading_font.weight | default: 400 }};
+    font-size: var(--cm-hero-heading-size-mob);
+    line-height: 1.05;
+    letter-spacing: -0.01em;
+    margin: 0 0 20px 0;
+  }
+
+  @media (min-width: 750px) {
+    #{{ section_id }} .cm-hero__heading {
+      font-size: var(--cm-hero-heading-size);
+    }
+  }
+
+  #{{ section_id }} .cm-hero__body {
+    color: var(--cm-hero-text);
+    font-size: var(--cm-hero-body-size);
+    line-height: 1.65;
+    opacity: 0.92;
+    margin: 0 0 32px 0;
+    max-width: 520px;
+  }
+
+  #{{ section_id }} .cm-hero__buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  #{{ section_id }} .cm-hero__btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px 36px;
+    background-color: var(--cm-hero-btn-bg);
+    color: var(--cm-hero-btn-text);
+    border: 1px solid var(--cm-hero-btn-bg);
+    font-size: 13px;
+    font-weight: 500;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    text-decoration: none;
+    cursor: pointer;
+    transition: all 0.25s ease;
+    border-radius: {{ s.btn_radius }}px;
+  }
+
+  #{{ section_id }} .cm-hero__btn:hover {
+    background-color: var(--cm-hero-btn-bg-hover);
+    color: var(--cm-hero-btn-text-hover);
+    border-color: var(--cm-hero-btn-bg-hover);
+  }
+
+  #{{ section_id }} .cm-hero__btn--secondary {
+    background-color: transparent;
+    color: var(--cm-hero-text);
+    border-color: var(--cm-hero-text);
+  }
+
+  #{{ section_id }} .cm-hero__btn--secondary:hover {
+    background-color: var(--cm-hero-text);
+    color: var(--cm-hero-bg);
+  }
+
+  #{{ section_id }} .cm-hero__controls {
+    position: absolute;
+    bottom: 24px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 5;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+
+  #{{ section_id }} .cm-hero__dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background-color: var(--cm-hero-text);
+    opacity: 0.4;
+    border: none;
+    cursor: pointer;
+    padding: 0;
+    transition: opacity 0.3s ease, transform 0.3s ease;
+  }
+
+  #{{ section_id }} .cm-hero__dot[aria-current="true"] {
+    opacity: 1;
+    transform: scale(1.3);
+  }
+
+  #{{ section_id }} .cm-hero__arrow {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    z-index: 5;
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    background-color: rgba(255, 255, 255, 0.85);
+    border: none;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #000;
+    transition: background-color 0.25s ease;
+  }
+
+  #{{ section_id }} .cm-hero__arrow:hover { background-color: #fff; }
+  #{{ section_id }} .cm-hero__arrow--prev { left: 24px; }
+  #{{ section_id }} .cm-hero__arrow--next { right: 24px; }
+
+  @media (max-width: 749px) {
+    #{{ section_id }} .cm-hero__arrow { display: {% if s.show_arrows_mobile %}flex{% else %}none{% endif %}; width: 38px; height: 38px; }
+    #{{ section_id }} .cm-hero__arrow--prev { left: 12px; }
+    #{{ section_id }} .cm-hero__arrow--next { right: 12px; }
+  }
+</style>
+
+<section
+  id="{{ section_id }}"
+  class="cm-hero-section"
+  data-section-id="{{ section.id }}"
+>
+  <div
+    class="cm-hero"
+    data-h-align="{{ s.horizontal_alignment }}"
+    data-v-align="{{ s.vertical_alignment }}"
+    data-autoplay="{{ s.autoplay }}"
+    data-autoplay-speed="{{ s.autoplay_speed }}"
+  >
+    <div class="cm-hero__viewport">
+      <div class="cm-hero__track" data-cm-hero-track>
+        {%- if section.blocks.size > 0 -%}
+          {%- for block in section.blocks -%}
+            {%- assign b = block.settings -%}
+            <div class="cm-hero__slide" data-cm-hero-slide {{ block.shopify_attributes }}>
+              <div class="cm-hero__media">
+                {%- if b.media_type == 'video' and b.video != blank -%}
+                  {%- liquid
+                    assign video_poster_url = ''
+                    if b.poster_image != blank
+                      assign video_poster_url = b.poster_image | image_url: width: 1920
+                    elsif b.video.preview_image != blank
+                      assign video_poster_url = b.video.preview_image | image_url: width: 1920
+                    endif
+                  -%}
+                  <video
+                    autoplay
+                    muted
+                    loop
+                    playsinline
+                    {% if video_poster_url != blank %}
+                      poster="{{ video_poster_url }}"
+                    {% endif %}
+                  >
+                    {%- for source in b.video.sources -%}
+                      <source src="{{ source.url }}" type="{{ source.mime_type }}">
+                    {%- endfor -%}
+                  </video>
+                {%- elsif b.media_type == 'video_url' and b.video_url != blank -%}
+                  {%- if b.video_url.type == 'youtube' -%}
+                    <iframe
+                      style="width:100%;height:100%;border:0;"
+                      src="https://www.youtube.com/embed/{{ b.video_url.id }}?autoplay=1&mute=1&loop=1&playlist={{ b.video_url.id }}&controls=0&modestbranding=1"
+                      allow="autoplay; encrypted-media"
+                      allowfullscreen
+                    ></iframe>
+                  {%- elsif b.video_url.type == 'vimeo' -%}
+                    <iframe
+                      style="width:100%;height:100%;border:0;"
+                      src="https://player.vimeo.com/video/{{ b.video_url.id }}?autoplay=1&muted=1&loop=1&background=1"
+                      allow="autoplay; encrypted-media"
+                      allowfullscreen
+                    ></iframe>
+                  {%- endif -%}
+                {%- elsif b.image != blank -%}
+                  <img
+                    src="{{ b.image | image_url: width: 1920 }}"
+                    srcset="{{ b.image | image_url: width: 600 }} 600w, {{ b.image | image_url: width: 1000 }} 1000w, {{ b.image | image_url: width: 1500 }} 1500w, {{ b.image | image_url: width: 1920 }} 1920w, {{ b.image | image_url: width: 2400 }} 2400w"
+                    sizes="100vw"
+                    alt="{{ b.image.alt | default: b.heading | escape }}"
+                    loading="{% if forloop.first %}eager{% else %}lazy{% endif %}"
+                    width="{{ b.image.width }}"
+                    height="{{ b.image.height }}"
+                  >
+                {%- else -%}
+                  {{ 'lifestyle-1' | placeholder_svg_tag: 'cm-hero__placeholder' }}
+                {%- endif -%}
+              </div>
+
+              {%- if b.show_overlay -%}
+                <div class="cm-hero__overlay">&nbsp;</div>
+              {%- endif -%}
+
+              <div class="cm-hero__content">
+                <div class="cm-hero__inner">
+                  {%- if b.subheading != blank -%}
+                    <div class="cm-hero__subheading">{{ b.subheading }}</div>
+                  {%- endif -%}
+
+                  {%- if b.heading != blank -%}
+                    <h2 class="cm-hero__heading">{{ b.heading }}</h2>
+                  {%- endif -%}
+
+                  {%- if b.body != blank -%}
+                    <div class="cm-hero__body">{{ b.body }}</div>
+                  {%- endif -%}
+
+                  {%- if b.button_label != blank or b.button_label_2 != blank -%}
+                    <div class="cm-hero__buttons">
+                      {%- if b.button_label != blank -%}
+                        <a href="{{ b.button_link | default: '#' }}" class="cm-hero__btn">
+                          {{ b.button_label }}
+                        </a>
+                      {%- endif -%}
+                      {%- if b.button_label_2 != blank -%}
+                        <a href="{{ b.button_link_2 | default: '#' }}" class="cm-hero__btn cm-hero__btn--secondary">
+                          {{ b.button_label_2 }}
+                        </a>
+                      {%- endif -%}
+                    </div>
+                  {%- endif -%}
+                </div>
+              </div>
+            </div>
+          {%- endfor -%}
+        {%- endif -%}
+      </div>
+
+      {%- if section.blocks.size > 1 -%}
+        {%- if s.show_arrows -%}
+          <button
+            type="button"
+            class="cm-hero__arrow cm-hero__arrow--prev"
+            aria-label="Previous slide"
+            data-cm-hero-prev
+          >
+            <svg
+              width="18"
+              height="18"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <polyline points="15 18 9 12 15 6"></polyline>
+            </svg>
+          </button>
+          <button
+            type="button"
+            class="cm-hero__arrow cm-hero__arrow--next"
+            aria-label="Next slide"
+            data-cm-hero-next
+          >
+            <svg
+              width="18"
+              height="18"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <polyline points="9 18 15 12 9 6"></polyline>
+            </svg>
+          </button>
+        {%- endif -%}
+
+        {%- if s.show_dots -%}
+          <div class="cm-hero__controls" role="tablist">
+            {%- for block in section.blocks -%}
+              <button
+                type="button"
+                class="cm-hero__dot"
+                aria-label="Go to slide {{ forloop.index }}"
+                aria-current="{% if forloop.first %}true{% else %}false{% endif %}"
+                data-cm-hero-dot="{{ forloop.index0 }}"
+              ></button>
+            {%- endfor -%}
+          </div>
+        {%- endif -%}
+      {%- endif -%}
+    </div>
+  </div>
+</section>
+
+<script>
+  (function () {
+    var root = document.getElementById('{{ section_id }}');
+    if (!root) return;
+
+    var heroEl = root.querySelector('.cm-hero');
+    var track = root.querySelector('[data-cm-hero-track]');
+    var slides = root.querySelectorAll('[data-cm-hero-slide]');
+    var dots = root.querySelectorAll('[data-cm-hero-dot]');
+    var prevBtn = root.querySelector('[data-cm-hero-prev]');
+    var nextBtn = root.querySelector('[data-cm-hero-next]');
+    if (!track || slides.length <= 1) return;
+
+    var index = 0;
+    var autoplay = heroEl.dataset.autoplay === 'true';
+    var speed = (parseFloat(heroEl.dataset.autoplaySpeed) || 6) * 1000;
+    var timer = null;
+
+    function goTo(i) {
+      index = (i + slides.length) % slides.length;
+      track.style.transform = 'translateX(-' + index * 100 + '%)';
+      dots.forEach(function (d, di) {
+        d.setAttribute('aria-current', di === index ? 'true' : 'false');
+      });
+    }
+
+    function next() {
+      goTo(index + 1);
+    }
+    function prev() {
+      goTo(index - 1);
+    }
+
+    function startAutoplay() {
+      if (!autoplay) return;
+      stopAutoplay();
+      timer = setInterval(next, speed);
+    }
+    function stopAutoplay() {
+      if (timer) {
+        clearInterval(timer);
+        timer = null;
+      }
+    }
+
+    if (prevBtn)
+      prevBtn.addEventListener('click', function () {
+        prev();
+        startAutoplay();
+      });
+    if (nextBtn)
+      nextBtn.addEventListener('click', function () {
+        next();
+        startAutoplay();
+      });
+    dots.forEach(function (d, di) {
+      d.addEventListener('click', function () {
+        goTo(di);
+        startAutoplay();
+      });
+    });
+
+    heroEl.addEventListener('mouseenter', stopAutoplay);
+    heroEl.addEventListener('mouseleave', startAutoplay);
+
+    // Touch swipe
+    var touchStartX = 0;
+    track.addEventListener(
+      'touchstart',
+      function (e) {
+        touchStartX = e.touches[0].clientX;
+      },
+      { passive: true }
+    );
+    track.addEventListener(
+      'touchend',
+      function (e) {
+        var dx = e.changedTouches[0].clientX - touchStartX;
+        if (Math.abs(dx) > 50) {
+          dx < 0 ? next() : prev();
+          startAutoplay();
+        }
+      },
+      { passive: true }
+    );
+
+    startAutoplay();
+  })();
+</script>
+
+{% schema %}
+{
+  "name": "Hero Slideshow",
+  "tag": "section",
+  "class": "cm-hero-section-wrapper",
+  "max_blocks": 8,
+  "settings": [
+    {
+      "type": "header",
+      "content": "Layout"
+    },
+    {
+      "type": "select",
+      "id": "horizontal_alignment",
+      "label": "Horizontal alignment",
+      "options": [
+        { "value": "left", "label": "Left" },
+        { "value": "center", "label": "Center" },
+        { "value": "right", "label": "Right" }
+      ],
+      "default": "left"
+    },
+    {
+      "type": "select",
+      "id": "vertical_alignment",
+      "label": "Vertical alignment",
+      "options": [
+        { "value": "top", "label": "Top" },
+        { "value": "center", "label": "Center" },
+        { "value": "bottom", "label": "Bottom" }
+      ],
+      "default": "center"
+    },
+    {
+      "type": "range",
+      "id": "content_max_width",
+      "label": "Content max width",
+      "min": 360,
+      "max": 900,
+      "step": 20,
+      "unit": "px",
+      "default": 560
+    },
+    {
+      "type": "range",
+      "id": "min_height_desktop",
+      "label": "Min height (desktop)",
+      "min": 400,
+      "max": 1000,
+      "step": 20,
+      "unit": "px",
+      "default": 680
+    },
+    {
+      "type": "range",
+      "id": "min_height_mobile",
+      "label": "Min height (mobile)",
+      "min": 300,
+      "max": 800,
+      "step": 20,
+      "unit": "px",
+      "default": 520
+    },
+    {
+      "type": "header",
+      "content": "Slideshow controls"
+    },
+    {
+      "type": "checkbox",
+      "id": "autoplay",
+      "label": "Autoplay slides",
+      "default": true
+    },
+    {
+      "type": "range",
+      "id": "autoplay_speed",
+      "label": "Autoplay speed",
+      "min": 3,
+      "max": 12,
+      "step": 1,
+      "unit": "s",
+      "default": 6
+    },
+    {
+      "type": "checkbox",
+      "id": "show_arrows",
+      "label": "Show navigation arrows",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_arrows_mobile",
+      "label": "Show arrows on mobile",
+      "default": false
+    },
+    {
+      "type": "checkbox",
+      "id": "show_dots",
+      "label": "Show pagination dots",
+      "default": true
+    },
+    {
+      "type": "header",
+      "content": "Colors"
+    },
+    {
+      "type": "color",
+      "id": "bg_color",
+      "label": "Section background",
+      "default": "#f5f1ea"
+    },
+    {
+      "type": "color",
+      "id": "text_color",
+      "label": "Heading & body text",
+      "default": "#1a1a1a"
+    },
+    {
+      "type": "color",
+      "id": "accent_color",
+      "label": "Subheading / accent color",
+      "default": "#8a7a5e"
+    },
+    {
+      "type": "color",
+      "id": "btn_bg_color",
+      "label": "Primary button background",
+      "default": "#1a1a1a"
+    },
+    {
+      "type": "color",
+      "id": "btn_text_color",
+      "label": "Primary button text",
+      "default": "#ffffff"
+    },
+    {
+      "type": "color",
+      "id": "btn_bg_hover",
+      "label": "Button background (hover)",
+      "default": "#c9a961"
+    },
+    {
+      "type": "color",
+      "id": "btn_text_hover",
+      "label": "Button text (hover)",
+      "default": "#ffffff"
+    },
+    {
+      "type": "color",
+      "id": "overlay_color",
+      "label": "Image overlay color",
+      "default": "#000000"
+    },
+    {
+      "type": "range",
+      "id": "overlay_opacity",
+      "label": "Image overlay opacity",
+      "min": 0,
+      "max": 100,
+      "step": 5,
+      "unit": "%",
+      "default": 0
+    },
+    {
+      "type": "header",
+      "content": "Typography"
+    },
+    {
+      "type": "font_picker",
+      "id": "heading_font",
+      "label": "Heading font",
+      "default": "playfair_display_i4"
+    },
+    {
+      "type": "range",
+      "id": "heading_size",
+      "label": "Heading size (desktop)",
+      "min": 28,
+      "max": 120,
+      "step": 2,
+      "unit": "px",
+      "default": 68
+    },
+    {
+      "type": "range",
+      "id": "heading_size_mobile",
+      "label": "Heading size (mobile)",
+      "min": 24,
+      "max": 72,
+      "step": 2,
+      "unit": "px",
+      "default": 40
+    },
+    {
+      "type": "range",
+      "id": "subheading_size",
+      "label": "Subheading size",
+      "min": 10,
+      "max": 24,
+      "step": 1,
+      "unit": "px",
+      "default": 12
+    },
+    {
+      "type": "range",
+      "id": "body_size",
+      "label": "Body text size",
+      "min": 12,
+      "max": 22,
+      "step": 1,
+      "unit": "px",
+      "default": 15
+    },
+    {
+      "type": "header",
+      "content": "Button shape"
+    },
+    {
+      "type": "range",
+      "id": "btn_radius",
+      "label": "Button corner radius",
+      "min": 0,
+      "max": 40,
+      "step": 1,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "header",
+      "content": "Spacing"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "label": "Padding top (desktop)",
+      "min": 0,
+      "max": 200,
+      "step": 4,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "label": "Padding bottom (desktop)",
+      "min": 0,
+      "max": 200,
+      "step": 4,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "padding_top_mobile",
+      "label": "Padding top (mobile)",
+      "min": 0,
+      "max": 120,
+      "step": 4,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom_mobile",
+      "label": "Padding bottom (mobile)",
+      "min": 0,
+      "max": 120,
+      "step": 4,
+      "unit": "px",
+      "default": 0
+    }
+  ],
+  "blocks": [
+    {
+      "type": "slide",
+      "name": "Slide",
+      "settings": [
+        {
+          "type": "header",
+          "content": "Media"
+        },
+        {
+          "type": "select",
+          "id": "media_type",
+          "label": "Media type",
+          "options": [
+            { "value": "image", "label": "Image" },
+            { "value": "video", "label": "Video (uploaded)" },
+            { "value": "video_url", "label": "Video (YouTube / Vimeo URL)" }
+          ],
+          "default": "image"
+        },
+        {
+          "type": "image_picker",
+          "id": "image",
+          "label": "Image"
+        },
+        {
+          "type": "video",
+          "id": "video",
+          "label": "Uploaded video"
+        },
+        {
+          "type": "video_url",
+          "id": "video_url",
+          "label": "Video URL (YouTube / Vimeo)",
+          "accept": ["youtube", "vimeo"]
+        },
+        {
+          "type": "image_picker",
+          "id": "poster_image",
+          "label": "Video poster image (override)",
+          "info": "Optional. If left blank, the video's own preview image is used automatically."
+        },
+        {
+          "type": "checkbox",
+          "id": "show_overlay",
+          "label": "Show dark overlay over media",
+          "default": false,
+          "info": "Use overlay color and opacity from section-level Colors settings."
+        },
+        {
+          "type": "header",
+          "content": "Content"
+        },
+        {
+          "type": "text",
+          "id": "subheading",
+          "label": "Subheading (small uppercase text above title)",
+          "default": "Handcrafted Luxury"
+        },
+        {
+          "type": "inline_richtext",
+          "id": "heading",
+          "label": "Heading",
+          "default": "The Art of the Dozen"
+        },
+        {
+          "type": "richtext",
+          "id": "body",
+          "label": "Body text",
+          "default": "<p>Handcrafted luxury cookies, delivered with grace. Experience the artistry of indulgence.</p>"
+        },
+        {
+          "type": "header",
+          "content": "Primary button"
+        },
+        {
+          "type": "text",
+          "id": "button_label",
+          "label": "Button label",
+          "default": "Shop Now"
+        },
+        {
+          "type": "url",
+          "id": "button_link",
+          "label": "Button link"
+        },
+        {
+          "type": "header",
+          "content": "Secondary button (optional)"
+        },
+        {
+          "type": "text",
+          "id": "button_label_2",
+          "label": "Button label"
+        },
+        {
+          "type": "url",
+          "id": "button_link_2",
+          "label": "Button link"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Hero Slideshow",
+      "blocks": [
+        {
+          "type": "slide",
+          "settings": {
+            "subheading": "Handcrafted Luxury",
+            "heading": "The Art of the Dozen",
+            "body": "<p>Handcrafted luxury cookies, delivered with grace. Experience the artistry of indulgence.</p>",
+            "button_label": "Shop Now"
+          }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}
